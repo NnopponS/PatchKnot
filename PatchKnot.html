@@ -1251,105 +1251,108 @@ li + li {
       </div>
     </header>
     <main class="wrap">
-      <div id="tour" class="heading" hidden>
-        <div id="intro">
-          <div class="row">
-            <div class="eyebrow" id="index"></div>
-            <div id="steps" aria-label="Tutorial steps"></div>
-          </div>
-          <h1 id="title"></h1>
-          <p id="subtitle"></p>
-        </div>
-        <div class="controls">
-          <button class="icon" id="prev" aria-label="Previous step" data-icon="back"></button
-          ><button class="primary" id="next"></button>
-        </div>
-      </div>
-      <div id="command" hidden>
-        <span data-icon="terminal"></span><code id="cmd"></code
-        ><button
-          class="icon"
-          data-icon="copy"
-          title="Copy command"
-          id="copy"
-          aria-label="Copy command"
-        ></button>
-      </div>
-      <div id="real" class="heading" hidden>
-        <h1>Change review</h1>
-        <div id="revs" class="row" data-icon="branch">
-          <span>Base</span><code id="base"></code><span data-icon="arrow"></span><span>HEAD</span
-          ><code id="head"></code>
-        </div>
-      </div>
-      <section id="summary" aria-label="Scope check">
-        <div class="summary-left">
-          <div id="ring" aria-hidden="true">
-            <svg viewBox="0 0 100 100" width="100%" height="100%">
-              <circle cx="50" cy="50" r="43" class="rail" />
-              <circle cx="50" cy="50" r="43" id="clearArc" pathLength="100" />
-              <circle cx="50" cy="50" r="43" id="stopArc" pathLength="100" />
-            </svg>
-            <div id="ringIcon"></div>
-          </div>
-          <div role="status">
-            <div class="tag" id="pill"></div>
-            <h2 id="headline"></h2>
-          </div>
-        </div>
-        <div id="stats"></div>
-      </section>
-      <div class="split">
-        <section class="files">
-          <div class="sectionhead">
-            <h2 id="filesTitle">Changes</h2>
-            <div id="filters" class="segments" aria-label="Filter files"></div>
-          </div>
-          <label class="search" data-icon="search"
-            ><input
-              type="search"
-              id="query"
-              aria-label="Search files"
-              placeholder="Search files"
-              spellcheck="false"
-              autocomplete="off"
-            /><kbd>/</kbd></label
-          >
-          <div id="list"></div>
-          <div class="listFoot">
-            <span id="matches" role="status"></span><button id="more" hidden>Show more</button>
-          </div>
-        </section>
-        <section class="inspector" id="inspect" aria-label="File details">
-          <div class="sectionhead">
-            <h2 data-icon="inspect">Inspector</h2>
-            <button id="return" class="icon" aria-label="Back to files" data-icon="back"></button>
-          </div>
-          <div id="info">
-            <div class="filehead">
-              <h2 id="filename"></h2>
-              <button
-                class="icon"
-                id="copyPath"
-                data-icon="copy"
-                title="Copy file path"
-                aria-label="Copy file path"
-              ></button>
+      <!--MAP-->
+      <div id="reviewPane">
+        <div id="tour" class="heading" hidden>
+          <div id="intro">
+            <div class="row">
+              <div class="eyebrow" id="index"></div>
+              <div id="steps" aria-label="Tutorial steps"></div>
             </div>
-            <div id="flow" aria-label="File review path"></div>
-            <div id="reasonBox">
-              <div id="sign"></div>
-              <div>
-                <b id="reason"></b>
-                <p id="advice"></p>
+            <h1 id="title"></h1>
+            <p id="subtitle"></p>
+          </div>
+          <div class="controls">
+            <button class="icon" id="prev" aria-label="Previous step" data-icon="back"></button
+            ><button class="primary" id="next"></button>
+          </div>
+        </div>
+        <div id="command" hidden>
+          <span data-icon="terminal"></span><code id="cmd"></code
+          ><button
+            class="icon"
+            data-icon="copy"
+            title="Copy command"
+            id="copy"
+            aria-label="Copy command"
+          ></button>
+        </div>
+        <div id="real" class="heading" hidden>
+          <h1>Change review</h1>
+          <div id="revs" class="row" data-icon="branch">
+            <span>Base</span><code id="base"></code><span data-icon="arrow"></span><span>HEAD</span
+            ><code id="head"></code>
+          </div>
+        </div>
+        <section id="summary" aria-label="Scope check">
+          <div class="summary-left">
+            <div id="ring" aria-hidden="true">
+              <svg viewBox="0 0 100 100" width="100%" height="100%">
+                <circle cx="50" cy="50" r="43" class="rail" />
+                <circle cx="50" cy="50" r="43" id="clearArc" pathLength="100" />
+                <circle cx="50" cy="50" r="43" id="stopArc" pathLength="100" />
+              </svg>
+              <div id="ringIcon"></div>
+            </div>
+            <div role="status">
+              <div class="tag" id="pill"></div>
+              <h2 id="headline"></h2>
+            </div>
+          </div>
+          <div id="stats"></div>
+        </section>
+        <div class="split">
+          <section class="files">
+            <div class="sectionhead">
+              <h2 id="filesTitle">Changes</h2>
+              <div id="filters" class="segments" aria-label="Filter files"></div>
+            </div>
+            <label class="search" data-icon="search"
+              ><input
+                type="search"
+                id="query"
+                aria-label="Search files"
+                placeholder="Search files"
+                spellcheck="false"
+                autocomplete="off"
+              /><kbd>/</kbd></label
+            >
+            <div id="list"></div>
+            <div class="listFoot">
+              <span id="matches" role="status"></span><button id="more" hidden>Show more</button>
+            </div>
+          </section>
+          <section class="inspector" id="inspect" aria-label="File details">
+            <div class="sectionhead">
+              <h2 data-icon="inspect">Inspector</h2>
+              <button id="return" class="icon" aria-label="Back to files" data-icon="back"></button>
+            </div>
+            <div id="info">
+              <div class="filehead">
+                <h2 id="filename"></h2>
+                <button
+                  class="icon"
+                  id="copyPath"
+                  data-icon="copy"
+                  title="Copy file path"
+                  aria-label="Copy file path"
+                ></button>
+              </div>
+              <div id="flow" aria-label="File review path"></div>
+              <div id="reasonBox">
+                <div id="sign"></div>
+                <div>
+                  <b id="reason"></b>
+                  <p id="advice"></p>
+                </div>
               </div>
             </div>
-          </div>
-          <details id="scope">
-            <summary><span id="allowTitle"></span><span data-icon="right"></span></summary>
-            <ul id="allowed"></ul>
-          </details>
-        </section>
+            <details id="scope">
+              <summary><span id="allowTitle"></span><span data-icon="right"></span></summary>
+              <ul id="allowed"></ul>
+            </details>
+          </section>
+        </div>
       </div>
       <footer>
         <span id="foot"></span
@@ -1678,6 +1681,7 @@ $('return').onclick = () => {
   row.scrollIntoView({ block: 'center' })
 }
 document.addEventListener('keydown', (e) => {
+  if ($('reviewPane').hidden) return
   if (e.ctrlKey || e.altKey || e.metaKey) return
   if (e.key === '/' && e.target !== $('query')) {
     e.preventDefault()
@@ -1791,7 +1795,11 @@ if (snapshot) {
   }
   $('foot').textContent = 'Local snapshot · Run patchknot review to refresh.'
   $('save').onclick = () =>
-    downloadFile('patchknot-review.json', JSON.stringify(snapshot, null, 2), 'application/json')
+    downloadFile(
+      snapshot.graph ? 'patchknot-map.json' : 'patchknot-review.json',
+      JSON.stringify(snapshot, null, 2),
+      'application/json',
+    )
   $('handoff').onclick = () => {
     const lines = [
       'PatchKnot file review · ' + (snapshot.pass ? 'PASS' : 'BLOCKED'),
@@ -1833,7 +1841,7 @@ if (snapshot) {
   })
   $('copy').onclick = () => copyText($('cmd').textContent, 'Command')
 }
-render()
+if (!snapshot?.graph || snapshot.allowed.length) render()
 
     </script>
   </body>

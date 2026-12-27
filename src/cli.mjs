@@ -1,6 +1,6 @@
 import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
-import { readScope, reviewScope, saveScope } from './scope.mjs'
+import { readScope, reviewScope, saveScope, loadScopeFile } from './scope.mjs'
 import { format, createPage, showPage } from './display.mjs'
 import { reportPage } from './report.mjs'
 import pkg from '../package.json' with { type: 'json' }
@@ -71,12 +71,15 @@ async function sample([mode, arg]) {
 
 const help = `PatchKnot ${pkg.version} · Visual Git scope review
 
-  patchknot demo [csv] [--no-open]        Try the offline walkthrough
+  patchknot demo [map | csv] [--no-open]  Try the offline walkthrough
+  patchknot map [--json | --no-open]      Explore local JS/TS imports and Git changes
+  patchknot init --from <scope.json>      Apply a map draft on a clean matching HEAD
   patchknot init [--replace] <files...>   Pin HEAD and exact allowed paths
   patchknot check [--json]                Check saved scope from the Git root
-  patchknot review [--no-open]            Inspect an offline HTML report
+  patchknot review [--map] [--no-open]    Inspect an offline HTML report
 
-One-off checks (also work with review)
+One-off checks (also work with review and map)
+  patchknot check --scope patchknot-scope.json
   patchknot check --allow src/menu.ts --allow tests/menu.ts
   patchknot check --base origin/main --allow src/menu.ts --json
 
@@ -87,7 +90,7 @@ CSV lab
 
 Use forward slashes and repository-relative file paths. No glob expansion
 inside PatchKnot. For a leading dash, use init -- -file or check --allow=-file.
-A one-off check ignores saved scope and defaults to HEAD.
+With --allow the base defaults to HEAD. With --scope it comes from the file.
 Exit codes   0 passed or opened   1 blocked   2 usage or runtime error`
 
 export async function main(args) {
@@ -111,9 +114,14 @@ export async function main(args) {
       allowPositionals: true,
       options: { 'no-open': { type: 'boolean' } },
     })
-    if (positionals.length > 1 || (positionals.length && positionals[0] !== 'csv'))
-      throw Error('Use patchknot demo [csv] [--no-open].')
-    const page = positionals.length ? '../examples/Export.html' : '../PatchKnot.html'
+    if (positionals.length > 1 || (positionals.length && !['map', 'csv'].includes(positionals[0])))
+      throw Error('Use patchknot demo [map | csv] [--no-open].')
+    const page =
+      positionals[0] === 'map'
+        ? '../examples/Repository.html'
+        : positionals.length
+          ? '../examples/Export.html'
+          : '../PatchKnot.html'
     if (!values['no-open'])
       console.error('Opening the offline demo. If needed, open the file URL in a browser.')
     await showPage(fileURLToPath(new URL(page, import.meta.url)), values['no-open'])
@@ -123,9 +131,15 @@ export async function main(args) {
     const { values, positionals } = parseArgs({
       args: rest,
       allowPositionals: true,
-      options: { replace: { type: 'boolean' } },
+      options: { replace: { type: 'boolean' }, from: { type: 'string' } },
     })
-    const saved = saveScope(positionals, { replace: values.replace })
+    if (values.from !== undefined && positionals.length)
+      throw Error('Use --from or a file list, not both.')
+    const draft = values.from === undefined ? null : loadScopeFile(values.from)
+    const saved = saveScope(draft?.allowed ?? positionals, {
+      replace: values.replace,
+      expectedHead: draft?.base,
+    })
     console.log(
       'PatchKnot · Pinned ' +
         saved.base.slice(0, 10) +
@@ -136,24 +150,56 @@ export async function main(args) {
     console.log('After editing, run patchknot check or patchknot review.')
     return 0
   }
-  if (cmd === 'check' || cmd === 'review') {
+  if (['map', 'check', 'review'].includes(cmd)) {
     const { values } = parseArgs({
       args: rest,
       options: {
         allow: { type: 'string', multiple: true },
         base: { type: 'string' },
-        [cmd === 'check' ? 'json' : 'no-open']: { type: 'boolean' },
+        scope: { type: 'string' },
+        ...(cmd !== 'review' && { json: { type: 'boolean' } }),
+        ...(cmd !== 'check' && { 'no-open': { type: 'boolean' } }),
+        ...(cmd === 'review' && { map: { type: 'boolean' } }),
       },
     })
     if (values.base !== undefined && (!values.allow || !values.base))
       throw Error('--base requires a revision and an explicit --allow list.')
+    if (values.scope !== undefined && values.allow) throw Error('Use --scope or --allow, not both.')
     const report = values.allow
       ? reviewScope(values.allow, process.cwd(), values.base)
-      : readScope()
-    console.log(values.json ? JSON.stringify(report, null, 2) : format(report, color))
-    if (cmd === 'review')
-      await showPage(await createPage(await reportPage(report)), values['no-open'])
-    return report.pass ? 0 : 1
+      : readScope(process.cwd(), { file: values.scope, allowMissing: cmd === 'map' })
+    if (cmd === 'map' || values.map) {
+      const { buildGraph } = await import('./graph.mjs')
+      report.graph = buildGraph(report)
+    }
+    if (values.json) console.log(JSON.stringify(report, null, 2))
+    else {
+      if (report.allowed.length) console.log(format(report, color))
+      if (report.graph) {
+        const { nodes, links, cycles } = report.graph
+        console.log(
+          'PatchKnot map · ' +
+            nodes.length +
+            ' files · ' +
+            links.length +
+            ' links · ' +
+            cycles +
+            ' circular groups',
+        )
+        if (!report.allowed.length)
+          console.log(
+            report.blocked.length
+              ? 'Blocked files detected. No scope set.'
+              : 'No scope set. Changes have not been checked against an approved list.',
+          )
+        const skipped = nodes.filter((n) => !['parsed', 'asset'].includes(n.status)).length
+        if (skipped)
+          console.log(skipped + ' paths could not be scanned. Open map details for coverage.')
+      }
+      if (cmd !== 'check')
+        await showPage(await createPage(await reportPage(report)), values['no-open'])
+    }
+    return report.pass === false ? 1 : 0
   }
   if (
     ['first', 'fixed', 'file', 'ollama'].includes(cmd) &&

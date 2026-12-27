@@ -189,10 +189,141 @@ def exercise(browser, width, height):
     page.close()
 
 
+
+def repository_demo(browser, width):
+    page = browser.new_page(viewport={'width': width, 'height': 820},
+                            color_scheme='dark' if width >= 1000 else 'light',
+                            reduced_motion='reduce' if width == 320 else 'no-preference')
+    page.set_default_timeout(5000)
+    errors = []
+    page.on('pageerror', lambda error: errors.append(str(error)))
+    page.goto(Path('examples/Repository.html').resolve().as_uri())
+    expect(page.locator('#repoName')).to_have_text('Checkout')
+    assert 'Blocked' in page.inner_text('#tags')
+    assert page.locator('#lines .pulse').count() == (4 if width <= 600 else 6)
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    if width <= 600:
+        page.get_by_role('button', name='Next imports', exact=True).click()
+        assert 'store.ts' in page.inner_text('#outgoing')
+        page.get_by_role('button', name='Previous imports', exact=True).click()
+    page.locator('#outgoing .tile').first.click()
+    assert 'currency.ts' in page.inner_text('#focusPath')
+    assert 'checkout.ts:1' in page.inner_text('#scanNote')
+    page.click('#prevFile')
+    assert 'Impact · 5' in page.inner_text('#impactTitle')
+    if width == 1300:
+        page.click('#playTrace')
+        expect(page.locator('#playTrace')).to_have_text('Trace', timeout=6500)
+        assert 'orders.tsx' in page.inner_text('#focusPath')
+        page.click('#prevFile')
+        page.click('#prevFile')
+    page.click('#include')
+    assert 'Blocked' in page.inner_text('#tags')
+    page.click('#scopeEdit')
+    assert page.locator('#draftPaths button').count() == 3
+    page.click('#resetScope')
+    assert page.locator('#draftPaths button').count() == 2
+    page.keyboard.press('Escape')
+    page.click('#showReview')
+    assert 'checkout.ts' in page.inner_text('#filename')
+    assert page.inner_text('#pill') == 'Blocked'
+    page.locator('.entry').last.click()
+    page.click('#showMap')
+    assert 'tax.ts' in page.inner_text('#focusPath')
+    page.keyboard.press('/')
+    page.fill('#find', 'buybutton')
+    page.keyboard.press('Enter')
+    assert 'BuyButton.tsx' in page.inner_text('#focusPath')
+    page.click('#changeInfo')
+    assert page.locator('#hits button').count() == 2
+    page.keyboard.press('Escape')
+    page.click('#scan')
+    assert 'Local links' in page.inner_text('#coverage')
+    page.keyboard.press('Escape')
+    if width == 320:
+        assert page.evaluate('document.getAnimations().length===0')
+    assert not errors, errors
+    page.close()
+    print('Map',width,'PASS')
+
+
+def working_map(browser):
+    import tempfile
+    from urllib.parse import urlparse, unquote
+    with tempfile.TemporaryDirectory() as temp:
+        cwd = Path(temp) / 'real repo'
+        cwd.mkdir()
+        def git(*args):
+            return subprocess.check_output(['git', *args], cwd=cwd, text=True).strip()
+        def run(status, *args):
+            r = subprocess.run(['node', Path('cli.mjs').resolve(), *args], cwd=cwd,
+                               capture_output=True, text=True)
+            assert r.returncode == status, (r.stderr, r.stdout)
+            return r.stdout
+        git('init', '-q')
+        (cwd / 'root.ts').write_text("import './ui';import './bad'")
+        (cwd / 'ui.tsx').write_text("import './root'; const token='private-marker'")
+        (cwd / 'bad.js').write_text("const =")
+        git('add', '.')
+        git('-c', 'user.name=Demo', '-c', 'user.email=demo@example.org', 'commit', '-qm', 'start')
+        head = git('rev-parse','HEAD')
+        page = browser.new_page(viewport={'width': 390, 'height': 844})
+        page.set_default_timeout(6000)
+        errors = []
+        page.on('pageerror', lambda error: errors.append(str(error)))
+        pages = []
+        def open_map(status, *args):
+            url = run(status, *args, '--no-open').strip().splitlines()[-1]
+            pages.append(Path(unquote(urlparse(url).path)))
+            page.goto(url)
+            assert 'private-marker' not in page.content()
+        open_map(0, 'map')
+        assert 'No scope' in page.inner_text('#changeInfo')
+        assert page.is_hidden('#showReview')
+        assert '1 circular group' in page.inner_text('#cycles')
+        page.click('#cycles')
+        assert page.locator('#hits button').count() == 2
+        page.fill('#find','ui.tsx')
+        page.keyboard.press('Enter')
+        assert not page.is_visible('#finder')
+        assert 'ui.tsx' in page.inner_text('#focusPath')
+        page.click('#include')
+        page.click('#scopeEdit')
+        draft = cwd.parent / 'saved.json'
+        with page.expect_download() as dl:
+            page.click('#downloadScope')
+        dl.value.save_as(draft)
+        assert json.loads(draft.read_text()) == dict(version=1,base=head,allowed=['ui.tsx'])
+        assert git('status','--porcelain') == ''
+        run(0, 'init','--from',draft)
+        (cwd / 'ui.tsx').write_text('export default 5')
+        (cwd / 'root.ts').write_text("import './ui'")
+        open_map(1, 'review','--map')
+        assert 'Blocked' in page.inner_text('#tags')
+        assert 'root.ts' in page.inner_text('#focusPath')
+        with page.expect_download() as dl:
+            page.click('#save')
+        assert json.loads(dl.value.path().read_text()) == json.loads(run(1,'map','--json'))
+        page.click('#scan')
+        page.click('#showSkipped')
+        assert 'bad.js' in page.inner_text('#hits')
+        page.locator('#hits button').first.click()
+        assert 'parser' in page.inner_text('#scanNote')
+        assert not errors, errors
+        page.close()
+        for path in pages:
+            path.unlink()
+            path.parent.rmdir()
+        print('Real scope export, init and blocked review PASS')
+
+
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path=os.getenv('CHROMIUM_PATH'))
     for size in [(1920, 1080), (1366, 768), (1024, 768), (390, 844), (320, 680), (940, 790), (768, 1024)]:
         exercise(browser, *size)
     actual_report(browser)
     large_report(browser)
+    for width in [1300, 768, 390, 320]:
+        repository_demo(browser, width)
+    working_map(browser)
     browser.close()

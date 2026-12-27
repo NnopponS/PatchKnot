@@ -1,22 +1,22 @@
 # PatchKnot
 
-**Catch the files your coding agent changed outside the task.**
+**Map your code, choose what an agent can change, and catch edits outside the task.**
 
 [![CI](https://github.com/NnopponS/PatchKnot/actions/workflows/ci.yml/badge.svg)](https://github.com/NnopponS/PatchKnot/actions/workflows/ci.yml)
 ![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-23573d)
-![Runtime dependencies 0](https://img.shields.io/badge/runtime_dependencies-0-23573d)
+![Offline reports](https://img.shields.io/badge/reports-offline-23573d)
 
-You asked for a lobby button. Why did room storage change? PatchKnot checks Git against a list of files you approve and shows where each unexpected edit came from. It runs locally with Git and Node.js. No API key, account or background service.
+You asked for a checkout button. Why did the agent also change the checkout logic? PatchKnot shows which files import that code, then checks Git against the paths you approved. It runs locally with Node.js and Git. No API key or account required.
 
-[Try the sandbox](docs/quickstart.md) · [CLI guide](#use-on-a-project) · [Agent workflow](docs/agent-workflow.md) · [Feature map lab](docs/csv-lab.md)
+[Repository map](docs/repository-map.md) · [Try the sandbox](docs/quickstart.md) · [CLI guide](#use-on-a-project) · [Agent workflow](docs/agent-workflow.md) · [Feature map lab](docs/csv-lab.md)
 
 ```sh
-npx --package=github:NnopponS/PatchKnot patchknot demo
+npx --package=github:NnopponS/PatchKnot patchknot demo map
 ```
 
-![A three-step walkthrough showing an approved lobby change, an unexpected storage edit, and the corrected patch](docs/walkthrough.gif)
+![Checkout repository map with three importers, a blocked file, three dependencies and an impact list](docs/repository-map.png)
 
-The guided demo opens sample data in your browser. It never reads your project. You can also [download the standalone tour](https://github.com/NnopponS/PatchKnot/raw/refs/heads/main/PatchKnot.html) and open the saved HTML file offline.
+[Download the interactive example](https://github.com/NnopponS/PatchKnot/raw/refs/heads/main/examples/Repository.html) and open it in a browser. Press **Trace** to follow the impact of the blocked change. Switch to **Review** to see why Git flagged it. This demo uses a recorded example and never reads your project.
 
 ## Install
 
@@ -27,7 +27,27 @@ npm install --global https://github.com/NnopponS/PatchKnot/archive/refs/heads/ma
 patchknot --help
 ```
 
-Prefer a source checkout? Clone the repository and run `node cli.mjs demo` from its root. No dependency install or build step is needed.
+From a source checkout, run `npm ci --ignore-scripts` once and use `node cli.mjs` in place of `patchknot`. The repository map uses Babel's parser. The HTML demos already include their browser assets.
+
+## Map a real repository
+
+Run this from the root of a Git working tree with at least one commit.
+
+```sh
+patchknot map
+```
+
+1. Press `/` to find a file. Select a neighbor to inspect an import and its source line. **Impact** lists direct and indirect importers. **Trace** follows one chain.
+2. Select **Add to draft** for each file you intend to edit. Open **Draft scope**, review the list and **Save scope** outside your project.
+3. On a clean tree, use the downloaded file to start a task. Replace the example location with your own.
+
+```sh
+patchknot init --from ~/Downloads/patchknot-scope.json
+```
+
+After your agent edits the project, run `patchknot review --map`. To try a draft against existing edits without changing the saved task, run `patchknot check --scope ~/Downloads/patchknot-scope.json`.
+
+**Coverage.** The map scans literal relative imports in JavaScript and TypeScript on disk. It can miss aliases and computed imports. Other files still appear in Git review. Without an approved list, `map` opens in exploration mode. Use `check` for a CI gate. [Read about limits, privacy and JSON output](docs/repository-map.md).
 
 ## Use on a project
 
@@ -94,7 +114,17 @@ Keep the approved list and the checker in a trusted location when using a check 
 
 PatchKnot detects changes after they happen. It cannot prevent writes, detect every intermediate edit, inspect ignored untracked files or prove that an approved change works. Run your own tests and review the diff.
 
-## Explore the visual feature map
+## Try the Git review tour
+
+```sh
+patchknot demo
+```
+
+![A three-step walkthrough showing an approved lobby change, an unexpected storage edit, and the corrected patch](docs/walkthrough.gif)
+
+[Download the offline tour](https://github.com/NnopponS/PatchKnot/raw/refs/heads/main/PatchKnot.html) to try it without installing the CLI.
+
+## Explore the CSV feature lab
 
 ```sh
 patchknot demo csv
@@ -109,6 +139,7 @@ Select **Trace** to follow the measurements from storage to download. Compare th
 ## Development
 
 ```sh
+npm ci --ignore-scripts
 node --test
 node build.mjs
 ```

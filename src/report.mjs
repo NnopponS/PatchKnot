@@ -11,6 +11,15 @@ export async function page(layout, styles, scripts) {
     .replace('/*SCRIPT*/', () => js.map((source) => source.replace(/^export /gm, '')).join('\n'))
 }
 export async function reportPage(report = null) {
-  const html = await page('review.html', 'review.css', ['review.js'])
+  const graph = !!report?.graph
+  let html = await page(
+    'review.html',
+    'review.css',
+    graph ? ['review.js', 'map.js'] : ['review.js'],
+  )
+  if (graph) {
+    const [layout, style] = await Promise.all([load('map.html'), load('map.css')])
+    html = html.replace('<!--MAP-->', () => layout).replace('</style>', () => style + '\n</style>')
+  }
   return html.replace('<!--DATA-->', () => JSON.stringify(report).replaceAll('<', '\\u003c'))
 }

@@ -126,10 +126,12 @@ export function reviewScope(allowed, cwd = process.cwd(), base) {
   return collect(repository(cwd), validatePaths(allowed), base)
 }
 
-export function saveScope(paths, { cwd = process.cwd(), replace = false } = {}) {
+export function saveScope(paths, { cwd = process.cwd(), replace = false, expectedHead } = {}) {
   const allowed = validatePaths(paths)
   const repo = repository(cwd)
   const report = collect(repo, allowed)
+  if (expectedHead && expectedHead !== report.head)
+    throw Error('The draft base differs from HEAD. Generate a new map before saving a task.')
   if (report.changed.length)
     throw Error(
       'Start from a clean working tree. For existing edits use patchknot check --allow <file>.',
@@ -153,14 +155,12 @@ export function saveScope(paths, { cwd = process.cwd(), replace = false } = {}) 
   return scope
 }
 
-export function readScope(cwd = process.cwd()) {
-  const repo = repository(cwd)
+export function loadScopeFile(file) {
   let saved
   try {
-    saved = JSON.parse(readFileSync(join(repo.dir, 'scope.json'), 'utf8'))
+    saved = JSON.parse(readFileSync(file, 'utf8'))
   } catch (err) {
-    if (err.code === 'ENOENT')
-      throw Error('No saved scope. Run patchknot init <files> first or supply --allow <file>.')
+    if (err instanceof SyntaxError) throw Error('Invalid scope JSON.')
     throw err
   }
   if (
@@ -168,6 +168,31 @@ export function readScope(cwd = process.cwd()) {
     typeof saved.base !== 'string' ||
     !/^([a-f0-9]{40}|[a-f0-9]{64})$/.test(saved.base)
   )
-    throw Error('Invalid saved scope.')
-  return collect(repo, validatePaths(saved.allowed), saved.base)
+    throw Error('Invalid scope file. Expected version 1, a base commit and an allowed list.')
+  return { base: saved.base, allowed: validatePaths(saved.allowed) }
+}
+
+export function readScope(cwd = process.cwd(), { file, allowMissing = false } = {}) {
+  const repo = repository(cwd)
+  let saved
+  try {
+    saved = loadScopeFile(file ?? join(repo.dir, 'scope.json'))
+  } catch (err) {
+    if (file !== undefined || err.code !== 'ENOENT') throw err
+    if (!allowMissing)
+      throw Error('No saved scope. Run patchknot init <files> first or supply --allow <file>.')
+    const report = collect(repo, [])
+    for (const f of report.files) f.allowed = null
+    report.blocked = report.files.filter((f) => f.conflict || f.pathBytes).map((f) => f.path)
+    report.pass = report.blocked.length ? false : null
+    return report
+  }
+  return collect(repo, saved.allowed, saved.base)
+}
+
+export function workingPaths(cwd, head) {
+  const repo = repository(cwd)
+  const files = repo.paths('ls-files', '--cached', '--others', '--exclude-standard', '-z')
+  if (repo.commit('HEAD') !== head) throw Error('HEAD changed during mapping. Run the map again.')
+  return new Set(files)
 }

@@ -1,0 +1,129 @@
+<div id="mapBar" class="heading">
+  <div class="mapHeading">
+    <div class="eyebrow row" data-icon="branch" id="repoHead"></div>
+    <h1 id="repoName"></h1>
+  </div>
+  <div class="row mapTools">
+    <div class="segments" id="mapTabs">
+      <button id="showMap" data-icon="map" aria-pressed="true">Map</button>
+      <button id="showReview" data-icon="files" aria-pressed="false">Review</button>
+    </div>
+    <button class="primary" id="scopeEdit" data-icon="shield">Draft scope</button>
+  </div>
+</div>
+<div id="mapPane">
+  <div class="mapGrid">
+    <section class="workspace">
+      <div class="sectionhead">
+        <div class="row">
+          <button
+            id="prevFile"
+            class="icon"
+            title="Go back"
+            aria-label="Go back"
+            data-icon="back"
+          ></button>
+          <button
+            id="filePicker"
+            class="soft"
+            aria-label="Find file"
+            title="Find file"
+            data-icon="search"
+          >
+            Find file <kbd>/</kbd>
+          </button>
+        </div>
+        <button id="changeInfo" class="tag"></button>
+      </div>
+      <div id="network" aria-label="Import relationships">
+        <svg id="lines" aria-hidden="true"></svg>
+        <div class="lane" id="incoming"></div>
+        <div class="lane" id="center"></div>
+        <div class="lane" id="outgoing"></div>
+        <div id="emptyMap" hidden></div>
+      </div>
+      <div class="mapBottom">
+        <button id="scan" data-icon="inspect"></button>
+        <button id="cycles" data-icon="replay"></button>
+      </div>
+    </section>
+    <section class="context">
+      <div class="sectionhead">
+        <h2 data-icon="inspect">Inspector</h2>
+        <button
+          class="icon"
+          title="Copy path"
+          aria-label="Copy path"
+          data-icon="copy"
+          id="pathCopy"
+        ></button>
+      </div>
+      <div id="current">
+        <div id="focusPath"></div>
+        <div id="tags" class="row"></div>
+        <p id="scanNote"></p>
+        <button class="soft" id="include"></button>
+      </div>
+      <div id="impact">
+        <div class="row">
+          <h2 id="impactTitle"></h2>
+          <button
+            class="tag"
+            id="playTrace"
+            title="Follow one path toward a distant importer, up to eight steps"
+          ></button>
+        </div>
+        <p id="traceState" role="status"></p>
+        <div id="impactList"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<dialog class="mapDialog" id="finder" aria-labelledby="finderTitle">
+  <div class="sectionhead">
+    <h2 id="finderTitle">Find file</h2>
+    <button data-icon="close" aria-label="Close" class="icon"></button>
+  </div>
+  <label class="search" data-icon="search"
+    ><input
+      type="search"
+      autocomplete="off"
+      spellcheck="false"
+      id="find"
+      placeholder="Search paths"
+      aria-label="Search paths"
+      autofocus
+  /></label>
+  <div class="row" id="modes"></div>
+  <div id="hits" class="scrollList"></div>
+  <p class="dialogFoot" id="matchCount" role="status"></p>
+</dialog>
+<dialog class="mapDialog" id="draftScope" aria-labelledby="draftTitle">
+  <div class="sectionhead">
+    <h2 id="draftTitle">Draft scope</h2>
+    <button data-icon="close" aria-label="Close" class="icon"></button>
+  </div>
+  <p class="intro" id="draftNote"></p>
+  <div class="scrollList" id="draftPaths"></div>
+  <div class="dialogFoot">
+    <button class="soft" id="resetScope" data-icon="replay">Reset</button>
+    <button class="primary" id="downloadScope" data-icon="down">Save scope</button>
+  </div>
+</dialog>
+<dialog id="coverage" class="mapDialog" aria-labelledby="coverageTitle">
+  <div class="sectionhead">
+    <h2 id="coverageTitle">Map details</h2>
+    <button data-icon="close" aria-label="Close" class="icon"></button>
+  </div>
+  <p class="intro">
+    Arrows point from a file to a local import. JavaScript and TypeScript links come from literal
+    relative paths in the working tree. Type imports count. Aliases and computed paths can be
+    missed.
+  </p>
+  <div id="totals"></div>
+  <p class="intro">
+    Impact follows importers in reverse. It shows possible dependencies, not runtime behavior. Git
+    checks still include files without links.
+  </p>
+  <div class="dialogFoot"><button class="soft" id="showSkipped">Inspect scan gaps</button></div>
+</dialog>

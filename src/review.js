@@ -181,6 +181,7 @@ $('return').onclick = () => {
   row.scrollIntoView({ block: 'center' })
 }
 document.addEventListener('keydown', (e) => {
+  if ($('reviewPane').hidden) return
   if (e.ctrlKey || e.altKey || e.metaKey) return
   if (e.key === '/' && e.target !== $('query')) {
     e.preventDefault()
@@ -294,7 +295,11 @@ if (snapshot) {
   }
   $('foot').textContent = 'Local snapshot · Run patchknot review to refresh.'
   $('save').onclick = () =>
-    downloadFile('patchknot-review.json', JSON.stringify(snapshot, null, 2), 'application/json')
+    downloadFile(
+      snapshot.graph ? 'patchknot-map.json' : 'patchknot-review.json',
+      JSON.stringify(snapshot, null, 2),
+      'application/json',
+    )
   $('handoff').onclick = () => {
     const lines = [
       'PatchKnot file review · ' + (snapshot.pass ? 'PASS' : 'BLOCKED'),
@@ -336,4 +341,4 @@ if (snapshot) {
   })
   $('copy').onclick = () => copyText($('cmd').textContent, 'Command')
 }
-render()
+if (!snapshot?.graph || snapshot.allowed.length) render()

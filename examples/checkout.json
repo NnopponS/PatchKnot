@@ -1,0 +1,134 @@
+{
+  "base": "b4faec23784f9a648a0c2ab6fce1ca9ddb82f4dc",
+  "head": "b4faec23784f9a648a0c2ab6fce1ca9ddb82f4dc",
+  "allowed": [
+    "src/checkout/tax.ts",
+    "src/components/BuyButton.tsx"
+  ],
+  "changed": [
+    "src/checkout/checkout.ts",
+    "src/checkout/tax.ts"
+  ],
+  "blocked": [
+    "src/checkout/checkout.ts"
+  ],
+  "files": [
+    {
+      "path": "src/checkout/checkout.ts",
+      "layers": [
+        "unstaged"
+      ],
+      "allowed": false,
+      "conflict": false
+    },
+    {
+      "path": "src/checkout/tax.ts",
+      "layers": [
+        "staged"
+      ],
+      "allowed": true,
+      "conflict": false
+    }
+  ],
+  "pass": false,
+  "graph": {
+    "version": 1,
+    "name": "Checkout",
+    "nodes": [
+      {
+        "path": "src/app/cart.tsx",
+        "status": "parsed"
+      },
+      {
+        "path": "src/app/orders.tsx",
+        "status": "parsed"
+      },
+      {
+        "path": "src/checkout/checkout.ts",
+        "status": "parsed"
+      },
+      {
+        "path": "src/checkout/store.ts",
+        "status": "parsed"
+      },
+      {
+        "path": "src/checkout/tax.ts",
+        "status": "parsed"
+      },
+      {
+        "path": "src/components/BuyButton.tsx",
+        "status": "parsed"
+      },
+      {
+        "path": "src/lib/currency.ts",
+        "status": "parsed"
+      },
+      {
+        "path": "src/main.ts",
+        "status": "parsed"
+      },
+      {
+        "path": "tests/checkout.test.ts",
+        "status": "parsed"
+      }
+    ],
+    "links": [
+      {
+        "from": 2,
+        "to": 6,
+        "kind": "import",
+        "line": 1
+      },
+      {
+        "from": 2,
+        "to": 4,
+        "kind": "import",
+        "line": 2
+      },
+      {
+        "from": 2,
+        "to": 3,
+        "kind": "import",
+        "line": 3
+      },
+      {
+        "from": 0,
+        "to": 2,
+        "kind": "import",
+        "line": 1
+      },
+      {
+        "from": 1,
+        "to": 5,
+        "kind": "import",
+        "line": 1
+      },
+      {
+        "from": 5,
+        "to": 2,
+        "kind": "import",
+        "line": 1
+      },
+      {
+        "from": 7,
+        "to": 1,
+        "kind": "import",
+        "line": 1
+      },
+      {
+        "from": 7,
+        "to": 0,
+        "kind": "import",
+        "line": 1
+      },
+      {
+        "from": 8,
+        "to": 2,
+        "kind": "import",
+        "line": 1
+      }
+    ],
+    "cycles": 0,
+    "example": true
+  }
+}

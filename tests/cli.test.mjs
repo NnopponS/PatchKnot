@@ -35,7 +35,7 @@ test('help, version, CLI errors and standalone demos', () => {
     JSON.parse(readFileSync(new URL('../package.json', import.meta.url))).version,
   )
   assert.equal(cli(tmpdir(), 'misspelled').status, 2)
-  for (const example of [[], ['csv']]) {
+  for (const example of [[], ['csv'], ['map']]) {
     const out = cli(tmpdir(), 'demo', ...example, '--no-open')
     assert.equal(out.status, 0, out.stderr)
     assert.ok(existsSync(fileURLToPath(out.stdout.trim())))

@@ -21,11 +21,12 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: ${{ matrix.node }}
+      - run: npm ci --ignore-scripts
       - run: node --test
       - name: Verify generated demos
         run: |
           node build.mjs
-          git diff --exit-code -- PatchKnot.html examples/Export.html
+          git diff --exit-code -- PatchKnot.html examples/Export.html examples/Repository.html
       - name: Smoke-test the installed CLI
         run: |
           npm pack --silent --pack-destination "$RUNNER_TEMP"
@@ -33,13 +34,15 @@ jobs:
           "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" --version
           "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" demo --no-open
           "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" check --allow README.md --json
+          "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" map --json > "$RUNNER_TEMP/map.json"
+          node -e "const data=require(process.argv[1]); if(!data.graph.links.length || data.pass!==null)process.exit(1)" "$RUNNER_TEMP/map.json"
       - name: Verify the GitHub quick start outside the checkout
         if: github.event_name == 'push' && github.repository == 'NnopponS/PatchKnot' && matrix.node == 24
         working-directory: ${{ runner.temp }}
         env:
           npm_config_ignore_scripts: 'true'
         run: |
-          npx --yes --package="github:$GITHUB_REPOSITORY#$GITHUB_SHA" patchknot demo --no-open
+          npx --yes --package="github:$GITHUB_REPOSITORY#$GITHUB_SHA" patchknot demo map --no-open
           npm install --global --prefix "$RUNNER_TEMP/global" --no-audit --no-fund "https://github.com/$GITHUB_REPOSITORY/archive/$GITHUB_SHA.tar.gz"
           "$RUNNER_TEMP/global/bin/patchknot" --help
 
@@ -56,6 +59,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
+      - run: npm ci --ignore-scripts
       - name: Exercise the offline dashboards in Chrome
         run: |
           python -m pip install playwright==1.56.0
