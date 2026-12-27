@@ -1,6 +1,6 @@
 {
   "name": "patchknot",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Review a coding agent's Git changes against a list of approved files.",
   "type": "module",
   "private": true,

@@ -24,7 +24,7 @@ export function validatePaths(allowed) {
 }
 
 function repository(cwd) {
-  const git = (...args) => {
+  const raw = (...args) => {
     let data
     try {
       data = execFileSync('git', ['-C', resolve(cwd), ...args], {
@@ -37,8 +37,10 @@ function repository(cwd) {
       if (err.code === 'ENOBUFS') throw Error('Git output exceeds 32 MiB. Review a smaller change.')
       throw Error(err.stderr?.toString().trim() || 'Git failed.')
     }
-    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data)
+    return data
   }
+  const git = (...args) =>
+    new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw(...args))
   if (
     git('rev-parse', '--is-inside-work-tree').trim() !== 'true' ||
     git('rev-parse', '--show-prefix').replace(/\r?\n$/, '') !== ''
@@ -56,17 +58,31 @@ function repository(cwd) {
     }
   }
   const dir = join(git('rev-parse', '--absolute-git-dir').replace(/\r?\n$/, ''), 'patchknot')
-  return { git, commit, dir }
+  return { paths: (...args) => records(raw(...args)), commit, dir }
 }
 
+const bytePrefix = '/!bytes/'
 function records(output) {
-  if (!output) return []
-  if (!output.endsWith('\0')) throw Error('Incomplete Git output.')
-  return output.slice(0, -1).split('\0')
+  const paths = []
+  const decoder = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true })
+  let from = 0
+  while (from < output.length) {
+    const end = output.indexOf(0, from)
+    if (end < 0) throw Error('Incomplete Git output.')
+    const bytes = output.subarray(from, end)
+    try {
+      paths.push(decoder.decode(bytes))
+    } catch {
+      // A leading slash cannot collide with a repository-relative Git path.
+      paths.push(bytePrefix + bytes.toString('hex'))
+    }
+    from = end + 1
+  }
+  return paths
 }
 
 function collect(repo, allowed, baseRef) {
-  const { git, commit } = repo
+  const { paths, commit } = repo
   const head = commit('HEAD')
   const base = baseRef ? commit(baseRef) : head
   const changes = new Map()
@@ -83,14 +99,14 @@ function collect(repo, allowed, baseRef) {
     '--ignore-submodules=none',
   ]
   function diff(layer, ...args) {
-    for (const path of records(git('diff', ...options, ...args, '--'))) add(path, layer)
+    for (const path of paths('diff', ...options, ...args, '--')) add(path, layer)
   }
   if (base !== head) diff('committed', base, head)
   diff('staged', '--cached', head)
   diff('unstaged')
-  for (const path of records(git('ls-files', '--others', '--exclude-standard', '-z')))
+  for (const path of paths('ls-files', '--others', '--exclude-standard', '-z'))
     add(path, 'untracked')
-  const conflicts = new Set(records(git('diff', '--name-only', '-z', '--diff-filter=U', '--')))
+  const conflicts = new Set(paths('diff', '--name-only', '-z', '--diff-filter=U', '--'))
   for (const path of conflicts) add(path, 'conflict')
   if (commit('HEAD') !== head) throw Error('HEAD changed during review. Run the check again.')
   const approved = new Set(allowed)
@@ -100,6 +116,7 @@ function collect(repo, allowed, baseRef) {
     layers: changes.get(path),
     allowed: approved.has(path),
     conflict: conflicts.has(path),
+    ...(path.startsWith(bytePrefix) ? { pathBytes: path.slice(bytePrefix.length) } : {}),
   }))
   const blocked = files.filter((file) => !file.allowed || file.conflict).map((file) => file.path)
   return { base, head, allowed, changed, blocked, files, pass: blocked.length === 0 }

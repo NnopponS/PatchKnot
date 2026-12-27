@@ -4,7 +4,7 @@ export const nodes = [
     name: 'Readings',
     file: 'Readings.tsx',
     why: 'Show the three latest measurements.',
-    code: 'READ samples\nRENDER table + toolbar',
+    code: 'READ samples\nRENDER chart + toolbar',
     icon: 'chart',
   },
   {

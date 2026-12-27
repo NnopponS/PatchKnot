@@ -2,10 +2,11 @@
 
 Open the sensor dashboard with `patchknot demo csv`. This example uses a hand-authored graph and two proposals. No Git access or model is required.
 
-1. Click **UI copy**. An editing instruction has leaked into the product.
-2. Inspect **CSV encoder**. A duplicate route bypasses the existing encoder.
-3. Choose **Corrected draft** and use the download icon to save the three measurements.
-4. Select **Download** and press **Lock**. The same proposed edit is now blocked. Unlock to restore the action.
+1. Select **Trace** for a guided tour of the five blocks. Use **Expand map** for a larger view. Zoom in, drag to pan and select the percentage to fit the map again.
+2. Choose **UI copy** on the first draft. The inspector shows the editing instruction that the agent proposed as a hint. The preview keeps that text hidden.
+3. Choose **Reuse** to see where the proposal duplicates the CSV encoder. Then choose **Action** to inspect the unfinished click handler.
+4. Switch to **Corrected draft**. All six checks pass. Select a time below the chart to inspect the temperature and use the download icon to save all three readings.
+5. Select **Download** and press **Lock**. The scope check now blocks the export. Unlock the block to restore the action. These locks apply only to the demo.
 
 ## Bring your own proposal
 
@@ -14,7 +15,9 @@ patchknot fixed > proposal.json
 patchknot demo csv
 ```
 
-Use **Load JSON** to inspect the report. The browser also accepts a raw [proposal object](../examples/proposal.json) up to 64 KiB. It reruns all checks against the current locks. Run `patchknot file examples/proposal.json` from a source checkout to see a blocked example, or use `patchknot first` anywhere.
+Use **Load JSON** to inspect the report. The browser also accepts a raw [proposal object](../examples/proposal.json) up to 64 KiB. It reruns all checks against the current locks. Switch between **Loaded JSON** and the two example drafts to compare them. **Reset** clears the imported proposal and restores the original locks.
+
+Run `patchknot file examples/proposal.json` from a source checkout to see a blocked example, or use `patchknot first` anywhere.
 
 ## Optional local model
 

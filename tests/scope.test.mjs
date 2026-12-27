@@ -43,3 +43,23 @@ test('invalid approvals fail', () => {
   for (const paths of [[], ['../file'], ['/root'], ['./test']])
     assert.throws(() => reviewScope(paths))
 })
+test(
+  'non-UTF8 paths stay blocked without masking other files',
+  { skip: process.platform !== 'linux' },
+  (t) => {
+    const { dir, write, git, run } = repo(t)
+    write('menu.js', 'edited')
+    write('locked file.js', 'outside')
+    const raw = Buffer.from([0x61, 0xff])
+    writeFileSync(Buffer.concat([Buffer.from(dir + '/'), raw]), 'x')
+    const r = run()
+    assert.equal(r.pass, false)
+    assert.deepEqual(r.blocked, ['/!bytes/61ff', 'locked file.js'])
+    assert.deepEqual(r.files.find((f) => f.pathBytes).layers, ['untracked'])
+    assert.equal(r.files.find((f) => f.path === 'menu.js').allowed, true)
+    git('add', '-A')
+    const staged = run().files.find((f) => f.pathBytes)
+    assert.deepEqual(staged.layers, ['staged'])
+    assert.deepEqual(Buffer.from(staged.pathBytes, 'hex'), raw)
+  },
+)

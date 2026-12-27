@@ -3,6 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
     <title>PatchKnot · Export readings</title>
     <style>
       /*STYLE*/
@@ -10,94 +14,159 @@
   </head>
   <body>
     <header>
-      <div class="bar">
-        <strong class="brand"
-          ><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
-            <rect width="36" height="36" rx="10" fill="#244e42" />
-            <path
-              d="M9 10h5c11 0 0 16 12 16M9 26h5c11 0 0-16 12-16"
-              stroke="#d7fa98"
-              fill="none"
-              stroke-width="2.6"
-            />
-            <g fill="white">
-              <circle cx="9" cy="10" r="3" />
-              <circle cx="9" cy="26" r="3" />
-              <circle cx="26" cy="10" r="3" />
-              <circle cx="26" cy="26" r="3" />
-            </g></svg
-          >PatchKnot</strong
-        ><small>Offline demo</small
-        ><button id="load" title="Open a local JSON proposal">Load JSON</button
-        ><input type="file" id="picker" hidden accept=".json,application/json" /><button id="reset">
-          Reset
-        </button>
+      <div class="wrap top">
+        <div class="logo">PatchKnot</div>
+        <span id="mode">Feature lab</span>
+        <div class="tools">
+          <button class="icon" id="theme"></button>
+          <button
+            class="icon"
+            id="reset"
+            title="Reset demo"
+            aria-label="Reset demo"
+            data-icon="replay"
+          ></button>
+          <button
+            id="load"
+            class="primary"
+            title="Load JSON proposal"
+            aria-label="Load JSON proposal"
+            data-icon="up"
+          >
+            <span class="wide">Load JSON</span>
+          </button>
+          <input type="file" id="picker" hidden accept=".json,application/json" />
+        </div>
       </div>
     </header>
-    <main>
-      <p id="message" role="status" hidden></p>
+    <main class="wrap">
+      <p id="message" role="alert" hidden></p>
       <div class="heading">
         <div>
-          <div class="eyebrow">WORKSPACE &nbsp; / &nbsp; SENSOR LOG</div>
+          <div class="eyebrow">Sensor log · Demo</div>
           <h1>Export readings</h1>
         </div>
-        <div class="switch">
-          <button id="bad">First draft</button><button id="good">Corrected draft</button>
+        <div class="row">
+          <button class="soft" id="custom" hidden>Loaded JSON</button>
+          <div class="segments" id="drafts" aria-label="Compare proposals">
+            <button id="bad">First draft</button><button id="good">Corrected draft</button>
+          </div>
         </div>
       </div>
       <div class="layout">
         <div class="maincol">
-          <section>
-            <div class="title"><b>Feature map</b><span id="scope"></span></div>
-            <div class="canvas">
-              <div id="diagram"><svg id="wires" aria-hidden="true"></svg></div>
+          <section id="map">
+            <div class="sectionhead">
+              <h2 data-icon="map">Feature map</h2>
+              <div class="controls">
+                <button class="soft" id="trace"></button>
+                <button id="expand" class="icon"></button>
+              </div>
             </div>
-            <div class="legend">
-              <span><i></i>Unchanged</span><span><i></i>Changed</span><span><i></i>Blocked</span>
+            <div class="canvas">
+              <div
+                id="viewport"
+                tabindex="0"
+                aria-label="Feature map. Use arrow keys to scroll when zoomed in."
+              >
+                <div id="bounds">
+                  <div id="diagram"><svg id="wires" aria-hidden="true"></svg></div>
+                </div>
+              </div>
+              <div class="mapfoot">
+                <span id="scope" role="status"></span>
+                <div class="zoom">
+                  <button
+                    class="icon"
+                    id="out"
+                    title="Zoom out"
+                    aria-label="Zoom out"
+                    data-icon="minus"
+                  ></button>
+                  <button id="fit" title="Fit map" aria-label="Fit map">100%</button>
+                  <button
+                    class="icon"
+                    id="in"
+                    title="Zoom in"
+                    aria-label="Zoom in"
+                    data-icon="plus"
+                  ></button>
+                </div>
+              </div>
             </div>
           </section>
-          <section class="checks">
-            <div class="title">
-              <b>Review gates</b><strong id="status" aria-live="polite"></strong>
+          <section id="checks">
+            <div class="sectionhead">
+              <h2 data-icon="shield">Review gates</h2>
+              <strong id="status" aria-live="polite"></strong>
             </div>
-            <div id="gates"></div>
+            <div id="gates" aria-label="Inspect a check"></div>
             <div id="detail" aria-live="polite"></div>
           </section>
         </div>
         <aside>
           <section id="inspector">
-            <div class="title"><b>Selected block</b><button id="lock"></button></div>
-            <div class="pad">
-              <h2 id="node"></h2>
-              <code id="path"></code>
+            <div class="sectionhead">
+              <h2 data-icon="inspect">Inspector</h2>
+              <button class="soft" id="lock"></button>
+            </div>
+            <div id="pad">
+              <div class="row">
+                <div id="blockIcon"></div>
+                <div>
+                  <h2 id="node"></h2>
+                  <code id="path"></code>
+                </div>
+              </div>
               <p id="why"></p>
-              <div class="eyebrow">PLANNED LOGIC</div>
+              <div class="eyebrow">Planned logic</div>
               <pre id="code"></pre>
-              <div class="eyebrow">PROPOSED CHANGE</div>
+              <div class="eyebrow">Proposed change</div>
               <div id="diff"></div>
             </div>
+            <button class="soft" id="back" data-icon="back">Back to map</button>
           </section>
-          <section>
-            <div class="title"><b>App preview</b><small id="source">Fixture</small></div>
-            <div class="pad">
-              <div class="row"><b>Temperature</b><button id="download" disabled></button></div>
-              <div id="hint"></div>
-              <div id="samples"></div>
-              <div id="note"></div>
+          <section id="preview">
+            <div class="sectionhead">
+              <h2 data-icon="chart">App preview</h2>
+              <small id="source">Fixture</small>
             </div>
+            <div id="mock">
+              <div class="row">
+                <div>
+                  <small>Temperature</small>
+                  <div id="reading"></div>
+                </div>
+                <div id="action">
+                  <button class="primary" id="download" disabled></button>
+                  <div id="hint"></div>
+                </div>
+              </div>
+              <svg id="plot" aria-hidden="true" viewBox="0 0 300 70" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="area" x1="0" x2="0" y1="0" y2="1">
+                    <stop stop-color="currentColor" stop-opacity=".17" />
+                    <stop offset="1" stop-color="currentColor" stop-opacity="0" />
+                  </linearGradient>
+                </defs>
+              </svg>
+              <div id="samples" aria-label="Sample readings"></div>
+            </div>
+            <p id="note"></p>
           </section>
         </aside>
       </div>
       <footer>
-        <button
-          id="back"
-          onclick="document.getElementById('diagram').scrollIntoView({block:'center'})"
-        >
-          Back to map</button
-        >Demo data only · Select a block to inspect its logic or change its lock. No repository
-        files are modified.
+        <span>Sample data · Locks apply to this demo only.</span
+        ><a
+          href="https://github.com/NnopponS/PatchKnot/blob/main/docs/csv-lab.md"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Lab guide<span data-icon="external"></span
+        ></a>
       </footer>
     </main>
+    <dialog id="focus" aria-label="Expanded feature map"><div id="focusCaption"></div></dialog>
     <script>
       /*SCRIPT*/
     </script>

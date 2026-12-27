@@ -21,28 +21,41 @@ export async function propose(model, request = fetch) {
     allowedName: 'Export CSV',
     acceptance: 'Click saves readings.csv with header and all three samples.',
   }
-  const res = await request('http://127.0.0.1:11434/api/chat', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    redirect: 'error',
-    signal: AbortSignal.timeout(120000),
-    body: JSON.stringify({
-      model,
-      stream: false,
-      format: schema,
-      options: { temperature: 0 },
-      messages: [
-        {
-          role: 'system',
-          content:
-            'Return one complete JSON proposal matching this schema. ' + JSON.stringify(schema),
-        },
-        { role: 'user', content: JSON.stringify(brief) },
-      ],
-    }),
-  })
+  let res
+  try {
+    res = await request('http://127.0.0.1:11434/api/chat', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(120000),
+      body: JSON.stringify({
+        model,
+        stream: false,
+        format: schema,
+        options: { temperature: 0 },
+        messages: [
+          {
+            role: 'system',
+            content:
+              'Return one complete JSON proposal matching this schema. ' + JSON.stringify(schema),
+          },
+          { role: 'user', content: JSON.stringify(brief) },
+        ],
+      }),
+    })
+  } catch (error) {
+    if (error.name === 'TimeoutError')
+      throw Error('Ollama did not respond within two minutes. Check the local model and try again.')
+    throw Error('Cannot reach Ollama at http://127.0.0.1:11434. Start Ollama and try again.')
+  }
+  if (res.status === 404)
+    throw Error('Ollama could not find the model. Check the tag with ollama list.')
   if (!res.ok) throw Error('Ollama returned HTTP ' + res.status)
-  return JSON.parse((await res.json()).message.content)
+  try {
+    return JSON.parse((await res.json()).message.content)
+  } catch {
+    throw Error('Ollama returned an invalid proposal. Try a model that supports structured output.')
+  }
 }
 async function sample([mode, arg]) {
   let proposal
@@ -73,7 +86,8 @@ CSV lab
   patchknot ollama <local-model-tag>      Request the CSV example from Ollama
 
 Use forward slashes and repository-relative file paths. No glob expansion
-inside PatchKnot. A one-off check ignores saved scope and defaults to HEAD.
+inside PatchKnot. For a leading dash, use init -- -file or check --allow=-file.
+A one-off check ignores saved scope and defaults to HEAD.
 Exit codes   0 passed or opened   1 blocked   2 usage or runtime error`
 
 export async function main(args) {
@@ -100,6 +114,8 @@ export async function main(args) {
     if (positionals.length > 1 || (positionals.length && positionals[0] !== 'csv'))
       throw Error('Use patchknot demo [csv] [--no-open].')
     const page = positionals.length ? '../examples/Export.html' : '../PatchKnot.html'
+    if (!values['no-open'])
+      console.error('Opening the offline demo. If needed, open the file URL in a browser.')
     await showPage(fileURLToPath(new URL(page, import.meta.url)), values['no-open'])
     return 0
   }

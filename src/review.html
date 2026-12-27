@@ -15,74 +15,130 @@
   <body>
     <header>
       <div class="wrap top">
-        <div class="logo">
-          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <rect width="36" height="36" rx="10" fill="#d1fa82" />
-            <path
-              d="M9 10H13C23 10 13 26 27 26M9 26H13C23 26 13 10 27 10"
-              stroke="#17271e"
-              stroke-width="2.7"
-            />
-            <g fill="#17271e">
-              <circle cx="9" cy="10" r="3" />
-              <circle cx="9" cy="26" r="3" />
-              <circle cx="27" cy="10" r="3" />
-              <circle cx="27" cy="26" r="3" />
-            </g></svg
-          >PatchKnot
+        <div class="logo">PatchKnot</div>
+        <span id="mode">Git review</span>
+        <div class="tools">
+          <button class="icon" id="theme"></button>
+          <button
+            class="soft"
+            id="handoff"
+            data-icon="copy"
+            title="Copy review for your coding agent"
+            aria-label="Copy review"
+            hidden
+          >
+            <span class="wide">Copy review</span>
+          </button>
+          <button
+            class="primary"
+            id="save"
+            data-icon="down"
+            title="Save JSON"
+            aria-label="Save JSON"
+            hidden
+          >
+            <span class="wide">Save JSON</span>
+          </button>
         </div>
-        <span class="toplabel" id="mode">Git review</span>
-        <div id="steps" aria-label="Walkthrough steps" hidden></div>
-        <button id="save" hidden>Save JSON</button>
       </div>
     </header>
     <main class="wrap">
-      <div id="tour" hidden>
-        <div class="copy">
-          <div class="eyebrow" id="index"></div>
+      <div id="tour" class="heading" hidden>
+        <div id="intro">
+          <div class="row">
+            <div class="eyebrow" id="index"></div>
+            <div id="steps" aria-label="Tutorial steps"></div>
+          </div>
           <h1 id="title"></h1>
           <p id="subtitle"></p>
         </div>
         <div class="controls">
-          <button id="prev" aria-label="Previous step">←</button
-          ><button class="next" id="next"></button>
+          <button class="icon" id="prev" aria-label="Previous step" data-icon="back"></button
+          ><button class="primary" id="next"></button>
         </div>
       </div>
       <div id="command" hidden>
-        <span aria-hidden="true">$</span><code id="cmd"></code
-        ><button id="copy" aria-label="Copy command">Copy</button>
+        <span data-icon="terminal"></span><code id="cmd"></code
+        ><button
+          class="icon"
+          data-icon="copy"
+          title="Copy command"
+          id="copy"
+          aria-label="Copy command"
+        ></button>
       </div>
-      <div id="real" hidden>
-        <div>
-          <div class="eyebrow">LOCAL SNAPSHOT</div>
-          <h1>Change review</h1>
+      <div id="real" class="heading" hidden>
+        <h1>Change review</h1>
+        <div id="revs" class="row" data-icon="branch">
+          <span>Base</span><code id="base"></code><span data-icon="arrow"></span><span>HEAD</span
+          ><code id="head"></code>
         </div>
-        <code id="revs"></code>
       </div>
-      <div id="summary" role="status">
-        <div id="pill"></div>
-        <b id="headline"></b><span id="totals"></span>
-      </div>
+      <section id="summary" aria-label="Scope check">
+        <div class="summary-left">
+          <div id="ring" aria-hidden="true">
+            <svg viewBox="0 0 100 100" width="100%" height="100%">
+              <circle cx="50" cy="50" r="43" class="rail" />
+              <circle cx="50" cy="50" r="43" id="clearArc" pathLength="100" />
+              <circle cx="50" cy="50" r="43" id="stopArc" pathLength="100" />
+            </svg>
+            <div id="ringIcon"></div>
+          </div>
+          <div role="status">
+            <div class="tag" id="pill"></div>
+            <h2 id="headline"></h2>
+          </div>
+        </div>
+        <div id="stats"></div>
+      </section>
       <div class="split">
         <section class="files">
           <div class="sectionhead">
-            <h2>Files</h2>
-            <div id="filters" aria-label="Filter files"></div>
+            <h2 id="filesTitle">Changes</h2>
+            <div id="filters" class="segments" aria-label="Filter files"></div>
           </div>
+          <label class="search" data-icon="search"
+            ><input
+              type="search"
+              id="query"
+              aria-label="Search files"
+              placeholder="Search files"
+              spellcheck="false"
+              autocomplete="off"
+            /><kbd>/</kbd></label
+          >
           <div id="list"></div>
-        </section>
-        <section class="inspector">
-          <div id="info">
-            <div class="eyebrow">SELECTED FILE</div>
-            <h2 id="filename"></h2>
+          <div class="listFoot">
+            <span id="matches" role="status"></span><button id="more" hidden>Show more</button>
           </div>
-          <div class="flow" id="flow" aria-label="File review path"></div>
-          <div class="reason">
-            <b id="reason"></b>
-            <p id="advice"></p>
+        </section>
+        <section class="inspector" id="inspect" aria-label="File details">
+          <div class="sectionhead">
+            <h2 data-icon="inspect">Inspector</h2>
+            <button id="return" class="icon" aria-label="Back to files" data-icon="back"></button>
+          </div>
+          <div id="info">
+            <div class="filehead">
+              <h2 id="filename"></h2>
+              <button
+                class="icon"
+                id="copyPath"
+                data-icon="copy"
+                title="Copy file path"
+                aria-label="Copy file path"
+              ></button>
+            </div>
+            <div id="flow" aria-label="File review path"></div>
+            <div id="reasonBox">
+              <div id="sign"></div>
+              <div>
+                <b id="reason"></b>
+                <p id="advice"></p>
+              </div>
+            </div>
           </div>
           <details id="scope">
-            <summary id="allowTitle"></summary>
+            <summary><span id="allowTitle"></span><span data-icon="right"></span></summary>
             <ul id="allowed"></ul>
           </details>
         </section>
@@ -93,8 +149,8 @@
           href="https://github.com/NnopponS/PatchKnot#readme"
           target="_blank"
           rel="noopener noreferrer"
-          >CLI guide ↗</a
-        >
+          >CLI guide<span data-icon="external"></span
+        ></a>
       </footer>
     </main>
     <script id="data" type="application/json">

@@ -46,3 +46,19 @@ test('local adapter uses the expected request and response contract', async () =
 })
 test('non-OK model responses stop the run', async () =>
   assert.rejects(propose('demo', async () => new Response(null, { status: 500 }))))
+test('model errors explain the next action', async () => {
+  await assert.rejects(
+    propose('missing', async () => new Response(null, { status: 404 })),
+    /ollama list/,
+  )
+  await assert.rejects(
+    propose('offline', async () => {
+      throw Error('fetch failed')
+    }),
+    /Start Ollama/,
+  )
+  await assert.rejects(
+    propose('garbled', async () => Response.json({})),
+    /invalid proposal/,
+  )
+})

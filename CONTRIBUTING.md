@@ -21,7 +21,7 @@ python -m playwright install chromium
 python tests/browser.py
 ```
 
-Set CHROMIUM_PATH to use a system Chromium executable. The browser suite checks the three-step tour, a real Git report, the CSV walkthrough and the downloaded files.
+Set `CHROMIUM_PATH` to use a system Chromium executable. CI runs the tour and CSV walkthrough at seven viewport sizes, including a reduced-motion check. It also checks a real Git report, a 1,201-file fixture and downloaded JSON and CSV data.
 
 | Area | Source |
 | --- | --- |
@@ -29,6 +29,7 @@ Set CHROMIUM_PATH to use a system Chromium executable. The browser suite checks 
 | Git collection and scope storage | `src/scope.mjs` |
 | Console output and file URLs | `src/display.mjs` |
 | Git walkthrough and report | `src/report.mjs` and `src/review.*` |
+| Shared icons, controls, themes and motion | `src/shared.js` and `src/shared.css` |
 | CSV experiment | `src/core.mjs`, `src/index.html`, `src/style.css`, `src/ui.js` |
 
 ## Before opening a pull request

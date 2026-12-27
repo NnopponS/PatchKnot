@@ -26,12 +26,14 @@ export function format(report, color) {
     'Base ' + report.base.slice(0, 10) + '   HEAD ' + report.head.slice(0, 10),
     '',
   ]
-  for (const { path, layers, allowed, conflict } of report.files) {
-    const tag = conflict
-      ? paint(31, 'CONFLICT')
-      : allowed
-        ? paint(32, 'ALLOWED ')
-        : paint(31, 'OUTSIDE ')
+  for (const { path, layers, allowed, conflict, pathBytes } of report.files) {
+    const tag = pathBytes
+      ? paint(31, 'NON-UTF8')
+      : conflict
+        ? paint(31, 'CONFLICT')
+        : allowed
+          ? paint(32, 'ALLOWED ')
+          : paint(31, 'OUTSIDE ')
     lines.push('  ' + tag + '  ' + escapeControls(path) + '  ' + paint(90, layers.join(', ')))
   }
   if (!report.files.length) lines.push('  No changes detected.')

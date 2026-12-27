@@ -120,3 +120,10 @@ test('CLI fails outside Git and rejects extra arguments', () => {
   assert.equal(cli(tmpdir(), 'first').status, 1)
   assert.equal(cli(tmpdir(), 'fixed').status, 0)
 })
+test('dash-prefixed paths use a separator for init and an equals sign for --allow', (t) => {
+  const { run, write } = fixture(t)
+  assert.equal(run('init', '--', '--name.ts').status, 0)
+  write('--name.ts', 'ok')
+  assert.equal(run('check').status, 0)
+  assert.equal(run('check', '--allow=--name.ts').status, 0)
+})

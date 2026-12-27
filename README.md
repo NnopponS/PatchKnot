@@ -46,6 +46,10 @@ patchknot review
 
 `check` prints a terminal summary. `review` also opens a local, filterable report with the Git state and the reason each file passed or failed. Both return **1** if there are unapproved paths or unresolved conflicts.
 
+Blocked files appear first. Press `/` to search across all files. With a file row focused, press `↑` or `↓` to inspect adjacent rows. **Copy review** copies the full list with Git states and commit IDs, even when a filter is active. **Save JSON** exports the snapshot. Check the paths before sharing either with an agent.
+
+Each report is a self-contained HTML file. Rerun `patchknot review` after editing code or updating the CLI to generate a fresh report.
+
 ```text
 PatchKnot   BLOCKED   3 changed · 1 blocked
 Base 8910fce412   HEAD 8910fce412
@@ -85,6 +89,7 @@ Keep the approved list and the checker in a trusted location when using a check 
 
 - The net committed difference between the chosen base and HEAD, staged edits, unstaged edits and non-ignored untracked files. Each layer is checked separately.
 - Both sides of a rename. An approved file still fails if Git reports an unresolved merge conflict.
+- If a filename contains invalid UTF-8, PatchKnot blocks that entry and still reviews the rest. It displays the path as `/!bytes/<hex>` and records the original bytes in the JSON field `pathBytes` as hexadecimal.
 - Paths, commit IDs and Git states. The HTML snapshot contains no file contents. It stays in the system temporary directory. Use `--no-open` to print the file URL without opening a browser.
 
 PatchKnot detects changes after they happen. It cannot prevent writes, detect every intermediate edit, inspect ignored untracked files or prove that an approved change works. Run your own tests and review the diff.
@@ -95,7 +100,11 @@ PatchKnot detects changes after they happen. It cannot prevent writes, detect ev
 patchknot demo csv
 ```
 
-Try a separate [sensor-dashboard experiment](docs/csv-lab.md). Click a block, inspect its proposed behavior and lock the download action. Switch drafts to see six example checks run against an actual sample export. The graph is hand-authored. The optional Ollama command is limited to this example.
+Select **Trace** to follow the measurements from storage to download. Compare the two drafts, inspect a failed check and lock a block to see how it affects the export. The graph is hand-authored for the sensor demo. The optional Ollama command is limited to this example.
+
+![Dark feature map showing five connected blocks, six passing checks and a chart of three temperature readings](docs/feature-map.png)
+
+[Download the offline feature map](https://github.com/NnopponS/PatchKnot/raw/refs/heads/main/examples/Export.html) · [Try the walkthrough and load a proposal](docs/csv-lab.md)
 
 ## Development
 
