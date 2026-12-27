@@ -100,6 +100,7 @@
               <h2 data-icon="shield">Review gates</h2>
               <strong id="status" aria-live="polite"></strong>
             </div>
+            <div aria-hidden="true" id="gateProgress"></div>
             <div id="gates" aria-label="Inspect a check"></div>
             <div id="detail" aria-live="polite"></div>
           </section>
@@ -149,6 +150,13 @@
                     <stop offset="1" stop-color="currentColor" stop-opacity="0" />
                   </linearGradient>
                 </defs>
+                <g id="marker" aria-hidden="true">
+                  <path
+                    d="M-10 0a10 10 0 1 0 20 0a10 10 0 1 0 -20 0"
+                    fill="currentColor"
+                    opacity=".16"
+                  />
+                </g>
               </svg>
               <div id="samples" aria-label="Sample readings"></div>
             </div>

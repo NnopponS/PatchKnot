@@ -19,16 +19,22 @@
         <span id="mode">Git review</span>
         <div class="tools">
           <button class="icon" id="theme"></button>
-          <button
-            class="soft"
-            id="handoff"
-            data-icon="copy"
-            title="Copy review for your coding agent"
-            aria-label="Copy review"
-            hidden
-          >
-            <span class="wide">Copy review</span>
-          </button>
+          <div class="row share" id="share" hidden>
+            <button
+              id="handoff"
+              data-icon="copy"
+              title="Copy a compact agent brief"
+              aria-label="Copy brief"
+            >
+              <span class="wide">Copy brief</span>
+            </button>
+            <button
+              id="openBrief"
+              title="Preview or copy full review"
+              aria-label="Preview agent brief"
+              data-icon="right"
+            ></button>
+          </div>
           <button
             class="primary"
             id="save"
@@ -156,6 +162,24 @@
         ></a>
       </footer>
     </main>
+    <dialog id="briefDialog" aria-labelledby="briefTitle">
+      <div class="sectionhead">
+        <h2 id="briefTitle" data-icon="terminal">Agent brief</h2>
+        <button class="icon" id="closeBrief" data-icon="close" aria-label="Close preview"></button>
+      </div>
+      <div id="briefModes" class="segments">
+        <button id="compactMode" aria-pressed="true">Compact</button>
+        <button id="fullMode" aria-pressed="false">Full review</button>
+      </div>
+      <pre id="briefText" tabindex="0"></pre>
+      <div class="briefActions row">
+        <div>
+          <small id="briefSize"></small>
+          <div id="byteTrack"><i></i></div>
+        </div>
+        <button id="copyPreview" class="primary" data-icon="copy">Copy</button>
+      </div>
+    </dialog>
     <script id="data" type="application/json">
       <!--DATA-->
     </script>

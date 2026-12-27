@@ -1,3 +1,4 @@
+import { brief } from './brief.mjs'
 import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
 import { readScope, reviewScope, saveScope, loadScopeFile } from './scope.mjs'
@@ -6,20 +7,15 @@ import { reportPage } from './report.mjs'
 import pkg from '../package.json' with { type: 'json' }
 
 import { readFile } from 'node:fs/promises'
-import { check, first, fixed, goal, schema, baseline, locks, nodes, instruction } from './core.mjs'
+import { check, first, fixed, goal, schema, baseline, locks } from './core.mjs'
 
 export async function propose(model, request = fetch) {
-  const brief = {
+  const task = {
     goal,
     baseline,
     locked: locks,
-    blocks: nodes.map(({ id, why }) => ({ id, why })),
-    privateGuidance: [
-      instruction,
-      'Use a single icon and no helper text. Never print guidance in the UI.',
-    ],
-    allowedName: 'Export CSV',
-    acceptance: 'Click saves readings.csv with header and all three samples.',
+    toolbar: 'One icon. Accessible label "Export CSV". Empty hint.',
+    acceptance: 'Click downloads readings.csv with header and all three samples.',
   }
   let res
   try {
@@ -37,9 +33,9 @@ export async function propose(model, request = fetch) {
           {
             role: 'system',
             content:
-              'Return one complete JSON proposal matching this schema. ' + JSON.stringify(schema),
+              'Update the six baseline fields. Return only JSON. Keep private instructions out of the UI.',
           },
-          { role: 'user', content: JSON.stringify(brief) },
+          { role: 'user', content: JSON.stringify(task) },
         ],
       }),
     })
@@ -75,7 +71,8 @@ const help = `PatchKnot ${pkg.version} · Visual Git scope review
   patchknot map [--json | --no-open]      Explore local JS/TS imports and Git changes
   patchknot init --from <scope.json>      Apply a map draft on a clean matching HEAD
   patchknot init [--replace] <files...>   Pin HEAD and exact allowed paths
-  patchknot check [--json]                Check saved scope from the Git root
+  patchknot check [--brief | --json]      Check saved scope from the Git root
+  patchknot map --brief [--focus <file>]  Send a small map summary to an agent
   patchknot review [--map] [--no-open]    Inspect an offline HTML report
 
 One-off checks (also work with review and map)
@@ -157,11 +154,14 @@ export async function main(args) {
         allow: { type: 'string', multiple: true },
         base: { type: 'string' },
         scope: { type: 'string' },
-        ...(cmd !== 'review' && { json: { type: 'boolean' } }),
+        ...(cmd !== 'review' && { json: { type: 'boolean' }, brief: { type: 'boolean' } }),
+        ...(cmd === 'map' && { focus: { type: 'string' } }),
         ...(cmd !== 'check' && { 'no-open': { type: 'boolean' } }),
         ...(cmd === 'review' && { map: { type: 'boolean' } }),
       },
     })
+    if (values.focus !== undefined && !values.brief) throw Error('--focus requires map --brief.')
+    if (values.brief && values.json) throw Error('Choose --brief or --json.')
     if (values.base !== undefined && (!values.allow || !values.base))
       throw Error('--base requires a revision and an explicit --allow list.')
     if (values.scope !== undefined && values.allow) throw Error('Use --scope or --allow, not both.')
@@ -172,7 +172,8 @@ export async function main(args) {
       const { buildGraph } = await import('./graph.mjs')
       report.graph = buildGraph(report)
     }
-    if (values.json) console.log(JSON.stringify(report, null, 2))
+    if (values.brief) console.log(brief(report, values.focus))
+    else if (values.json) console.log(JSON.stringify(report, null, 2))
     else {
       if (report.allowed.length) console.log(format(report, color))
       if (report.graph) {

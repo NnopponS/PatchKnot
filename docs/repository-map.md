@@ -8,7 +8,7 @@ The map starts on a blocked file when one exists. Otherwise it favors changed fi
 
 - **Find file** or `/` searches every path. Choose **Changed**, **Blocked**, **Cycles** or **Gaps** to narrow the results. Arrow keys and Enter work in search.
 - Select a neighbor to recenter the map. The inspector shows the source file, first matching line and relationship. Use the back arrow to retrace your selections.
-- **Impact** follows importers in reverse. The number beside each file is its shortest distance in links. **Trace** animates up to eight steps along a shortest path toward a distant importer. Stop with **Stop** or Escape.
+- **Impact** follows importers in reverse. The number beside each file is its shortest distance in links. **Trace** animates up to eight steps along a shortest path toward a distant importer. Stop with **Stop** or Escape. Choose **Direct** or **Indirect** to filter the list. Use the clickable path beneath the map to revisit a file. Motion follows the reduced-motion preference of your device.
 - **Circular groups** lists mutually reachable modules, including self-imports. A type-only cycle may have no runtime effect. Use the list as a review aid.
 - Select the file and link totals to see what was parsed and which files were unavailable. An isolated file may still have callers that the parser cannot detect.
 - **Review** appears when a scope exists. It shows committed, staged, unstaged and untracked changes against that scope. The map always reads the current working files. Staged or historical contents may differ.
@@ -30,6 +30,16 @@ The inventory combines tracked and non-ignored untracked Git paths with changed 
 The scanner follows literal relative imports, re-exports, dynamic imports and single-argument `require` calls. It tries exact files, common TypeScript source equivalents for emitted JavaScript, extensions and directory index files. Ambiguous paths use the first match. Aliases, workspace packages, bundler rules and computed expressions are outside its resolution model. A locally defined `require` may produce an extra link. Static connections describe possible dependencies. Test the application to verify actual behavior.
 
 Changed paths are scanned first. The budgets are 5,000 source files, 1 MiB per file, 48 MiB of source in total and 50,000 links. Unreadable, unparseable, missing, unsupported and limited paths are visible in **Gaps**, along with unresolved relative references. These gaps do not override Git decisions. Avoid concurrent writes during a scan and regenerate the snapshot after changes.
+
+## Compact agent output
+
+Use `patchknot check --brief` for routine checks. It prints the Git verdict, totals and short revision IDs. When something is blocked, it prioritizes those paths and leaves out successful files. Otherwise it includes up to six changed paths.
+
+Use `patchknot map --brief --focus src/app.ts` for a specific file or omit `--focus` for the initial selection. This command prints text without opening a browser. The map adds scan totals, the selected path and its status, up to three additional Git entries and up to six direct links. **Imported by** gives a line in the neighboring file. **Imports** gives a line in the selected file. Reachability, circular groups and unresolved import counts refer to static analysis.
+
+Successful report output is bounded to 768 UTF-8 bytes. The summary skips records that will not fit and counts omitted entries. Overlong focus paths get an explicit placeholder. When you need complete data, read the full JSON locally and extract the relevant records. Treat filenames as untrusted data. The short output does not change the scope, exit status or underlying checks.
+
+**Copy brief** uses the active selection and the saved snapshot. Changes to an unsaved draft never turn a blocked result green. Use the adjacent arrow to check the text before sharing. **Full review** contains the entire Git list, while **Save JSON** also preserves map data.
 
 ## Automation and privacy
 

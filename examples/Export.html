@@ -35,21 +35,16 @@
   --bad: #bd392c;
   --rose: #fff0ed;
   --red: #f86252;
-  --shadow: 0 9px 28px -16px #20366120, 0 2px 6px #19274905, 0 0 0 1px #2939590a;
   --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --ease: cubic-bezier(0.2, 0.78, 0.27, 1);
+  --iris: #7155da;
+  --edge: color-mix(in srgb, var(--ink) 7%, transparent);
+  --shadow:
+    inset 0 1px 0 #ffffff8a, 0 12px 32px -16px #293c6118, 0 2px 5px #21355e06, 0 0 0 1px var(--edge);
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --page: #101116;
-  --glass: #17191fd9;
-  --card: #1d2028;
-  --ink: #f3f5fc;
   --secondary: #c3c8d6;
-  --dim: #a2adc1;
-  --line: #333946;
-  --fill: #272b35;
-  --track: #303542;
   --accent: #92bdff;
   --blue: #2266d7;
   --tint: #223453;
@@ -59,7 +54,17 @@
   --bad: #ff9887;
   --rose: #482b2c;
   --red: #ff8070;
-  --shadow: 0 0 0 1px #fff1, 0 6px 24px #0002;
+  --page: #0d111b;
+  --card: #191f2d;
+  --glass: #101726df;
+  --fill: #222a3b;
+  --track: #2a3448;
+  --line: #303a4d;
+  --ink: #f3f6ff;
+  --dim: #a5b2cb;
+  --iris: #b49bfd;
+  --edge: #93aff224;
+  --shadow: inset 0 1px 0 #ffffff09, 0 14px 36px -18px #04070e88, 0 0 0 1px var(--edge);
 }
 body {
   margin: 0;
@@ -75,6 +80,13 @@ body {
   letter-spacing: -0.012em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  min-height: 100vh;
+  background-image: radial-gradient(
+    ellipse at 34% 0%,
+    color-mix(in srgb, var(--blue) 6%, transparent),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
 }
 body,
 header,
@@ -179,21 +191,18 @@ button.soft {
   padding: 0 15px;
 }
 button.primary {
-  background: var(--blue);
   color: #fff;
   padding: 0 16px;
+  background: linear-gradient(175deg, #2a75f6, #155ad7);
   box-shadow:
-    inset 0 1px 0 #ffffff35,
-    0 3px 7px #1667e621;
+    inset 0 1px 0 #ffffff4a,
+    inset 0 0 0 1px #02348825,
+    0 4px 12px -4px #1460ce61;
 }
 @media (hover: hover) {
   button:enabled:is(.icon, .soft):hover {
     background: var(--track);
     color: var(--ink);
-  }
-  button:enabled.primary:hover {
-    background: #1456ca;
-    box-shadow: 0 4px 15px #1265da33;
   }
   a:hover {
     text-decoration: underline;
@@ -230,6 +239,7 @@ header {
   position: sticky;
   top: 0;
   z-index: 5;
+  box-shadow: 0 6px 18px -14px #21304e21;
 }
 .top,
 .logo,
@@ -504,6 +514,71 @@ main {
     scroll-behavior: auto !important;
   }
 }
+@media (hover: hover) {
+  button.primary:hover:enabled {
+    background: linear-gradient(175deg, #4187ff, #1c63e6);
+    box-shadow:
+      inset 0 1px 0 #ffffff77,
+      0 6px 18px -5px #1063ef79;
+  }
+}
+.logo svg path {
+  stroke-dasharray: 35;
+  animation: tie 0.85s var(--ease);
+}
+@keyframes tie {
+  from {
+    stroke-dashoffset: 35;
+  }
+}
+#theme .glyph {
+  animation: sunrise 0.38s var(--ease);
+}
+@keyframes sunrise {
+  from {
+    opacity: 0.2;
+    transform: rotate(-70deg) scale(0.5);
+  }
+}
+button:active .glyph {
+  transform: scale(0.94);
+}
+body .type[data-kind] {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(150deg, var(--file-color, #3986fc), var(--file-bottom, #245aca));
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 #fff4,
+    0 3px 6px #164b9c20;
+  letter-spacing: -0.02em;
+}
+.type[data-kind]:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  background: #ffffff55;
+  border-bottom-left-radius: 4px;
+}
+.type:is([data-kind='jsx'], [data-kind='tsx']) {
+  --file-color: #a473f7;
+  --file-bottom: #6e38c4;
+}
+.type:is([data-kind='js'], [data-kind='mjs'], [data-kind='cjs']) {
+  --file-color: #db8118;
+  --file-bottom: #a74b05;
+}
+.type:is([data-kind='json'], [data-kind='css']) {
+  --file-color: #10a4a8;
+  --file-bottom: #087376;
+}
+.type:is([data-kind='md'], [data-kind='py']) {
+  --file-color: #637793;
+  --file-bottom: #3f4d68;
+}
 
 .wrap {
   max-width: 1230px;
@@ -651,7 +726,7 @@ aside,
 }
 .lit .wire {
   stroke-width: 2.5;
-  stroke-dasharray: 6 5;
+  stroke-dasharray: 8 5;
   animation: send 1s linear 2;
 }
 @keyframes send {
@@ -697,11 +772,12 @@ aside,
   text-align: left;
 }
 .block[aria-pressed='true'] {
-  border-color: var(--blue);
+  background: linear-gradient(135deg, color-mix(in srgb, var(--tile) 8%, var(--card)), var(--card));
+  border-color: color-mix(in srgb, var(--tile), var(--accent));
   box-shadow:
-    0 0 0 1.2px var(--blue),
-    0 0 0 5px color-mix(in srgb, var(--blue) 13%, transparent),
-    0 6px 20px #1d60fa16;
+    0 0 0 1px var(--accent),
+    0 0 0 5px color-mix(in srgb, var(--tile) 14%, transparent),
+    0 10px 20px -10px color-mix(in srgb, var(--tile) 25%, transparent);
 }
 .block:hover:not([aria-pressed='true']) {
   border-color: var(--dim);
@@ -983,7 +1059,6 @@ body:has(dialog[open]) {
   margin-top: 4px;
   overflow-wrap: anywhere;
 }
-
 #plot {
   width: 100%;
   height: 64px;
@@ -1262,7 +1337,6 @@ body:has(dialog[open]) {
 #code {
   min-height: 66px;
 }
-
 #download span {
   min-width: 0;
 }
@@ -1387,6 +1461,64 @@ body:has(dialog[open]) {
     margin: 12px 13px 0;
   }
 }
+#checks {
+  position: relative;
+  overflow: hidden;
+}
+#gateProgress {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  transform: scaleX(var(--progress, 0));
+  background: var(--green);
+  transition: transform 0.52s var(--ease);
+  transform-origin: left;
+}
+#marker {
+  transition: transform 0.38s var(--ease);
+  pointer-events: none;
+}
+.block .nodeIcon,
+#blockIcon {
+  background: linear-gradient(
+    150deg,
+    color-mix(in srgb, var(--tile) 82%, white),
+    var(--tile) 52%,
+    color-mix(in srgb, var(--tile) 85%, #0e2467)
+  );
+}
+#samples button {
+  position: relative;
+}
+#samples button[aria-pressed='true']:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  height: 2px;
+  width: 45%;
+  background: var(--accent);
+  border-radius: 10px;
+  animation: sampleIn 0.36s var(--ease);
+}
+@keyframes sampleIn {
+  from {
+    transform: scaleX(0);
+  }
+}
+#download:enabled .glyph {
+  animation: ready 0.72s var(--ease);
+}
+@keyframes ready {
+  0%,
+  50% {
+    transform: translateY(-2px);
+  }
+  75% {
+    transform: translateY(3px);
+  }
+}
 
     </style>
   </head>
@@ -1478,6 +1610,7 @@ body:has(dialog[open]) {
               <h2 data-icon="shield">Review gates</h2>
               <strong id="status" aria-live="polite"></strong>
             </div>
+            <div aria-hidden="true" id="gateProgress"></div>
             <div id="gates" aria-label="Inspect a check"></div>
             <div id="detail" aria-live="polite"></div>
           </section>
@@ -1527,6 +1660,13 @@ body:has(dialog[open]) {
                     <stop offset="1" stop-color="currentColor" stop-opacity="0" />
                   </linearGradient>
                 </defs>
+                <g id="marker" aria-hidden="true">
+                  <path
+                    d="M-10 0a10 10 0 1 0 20 0a10 10 0 1 0 -20 0"
+                    fill="currentColor"
+                    opacity=".16"
+                  />
+                </g>
               </svg>
               <div id="samples" aria-label="Sample readings"></div>
             </div>
@@ -1675,6 +1815,28 @@ function downloadFile(name, body, type) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 3000)
 }
+function motion(target, frames, settings = {}) {
+  if (reduced.matches || !target.animate) return
+  return target.animate(frames, {
+    duration: 360,
+    easing: 'cubic-bezier(.2,.78,.24,1)',
+    ...settings,
+  })
+}
+function pop(target, delay = 0) {
+  motion(
+    target,
+    [
+      { opacity: 0.3, transform: 'scale(.72)' },
+      { opacity: 1, transform: 'scale(1.08)', offset: 0.65 },
+      { transform: 'scale(1)' },
+    ],
+    { duration: 340, delay, fill: 'backwards' },
+  )
+}
+reduced.addEventListener('change', () => {
+  if (reduced.matches) for (const a of document.getAnimations()) a.cancel()
+})
 
 const nodes = [
   {
@@ -2021,6 +2183,8 @@ function renderGraph({ changed, gates }) {
     const failed =
       gates.some((g) => !g.pass && g.node === n.id) || (isLocked && changed.includes(n.id))
     const state = failed ? 'Blocked' : changed.includes(n.id) ? 'Changed' : 'Unchanged'
+    const activating = selected === n.id && card.getAttribute('aria-pressed') !== 'true'
+    const changedState = card.dataset.state !== state
     card.dataset.state = state
     card.setAttribute('aria-pressed', selected === n.id)
     card.setAttribute(
@@ -2029,6 +2193,7 @@ function renderGraph({ changed, gates }) {
     )
     const type = el('span', 'nodeIcon')
     type.append(icon(n.icon, 18))
+    if (activating || changedState) pop(type)
     const lockIcon = icon(isLocked ? 'lock' : 'open', 15)
     lockIcon.classList.add('nodeLock')
     card.replaceChildren(type, lockIcon, el('span', 'name', n.name), el('span', 'flag', state))
@@ -2049,6 +2214,9 @@ function renderGraph({ changed, gates }) {
 }
 function renderGates({ gates, pass }) {
   const count = gates.filter((g) => g.pass).length
+  const wasReady = $('status').classList.contains('positive')
+  if (wasReady !== pass) enter($('status'))
+  $('gateProgress').style.setProperty('--progress', count / gates.length)
   $('status').className = 'tag ' + (pass ? 'positive' : 'negative')
   $('status').textContent =
     (pass ? 'Ready' : 'Blocked') + ' · ' + count + '/' + gates.length + ' passed'
@@ -2066,11 +2234,14 @@ function renderGates({ gates, pass }) {
       }
       $('gates').append(button)
     }
-    button.className = g.pass ? 'pass' : 'fail'
+    const next = g.pass ? 'pass' : 'fail'
+    const flip = button.className !== next
+    button.className = next
     button.setAttribute('aria-pressed', gate === i)
     button.setAttribute('aria-label', g.name + (g.pass ? ' passed' : ' failed'))
     const indicator = el('span', 'indicator')
     indicator.append(icon(g.pass ? 'pass' : 'close', 15))
+    if (flip) pop(indicator, i * 45)
     button.replaceChildren(indicator, g.name)
   })
   const current = gates[gate]
@@ -2133,6 +2304,7 @@ function render() {
   renderGates(result)
   renderInspector()
   const dl = $('download')
+  if (dl.disabled && result.pass) pop(dl, 120)
   dl.disabled = !result.pass
   dl.replaceChildren(icon('down', 19))
   if (p.style !== 'icon') dl.append(el('span', '', 'Export CSV'))
@@ -2163,6 +2335,8 @@ function drawReadings() {
   )
   function choose(i) {
     $('reading').textContent = rows[i][1] + ' °C'
+    enter($('reading'), 4)
+    $('marker').style.transform = 'translate(' + points[i][0] + 'px,' + points[i][1] + 'px)'
     for (const [j, button] of Array.from($('samples').children).entries()) {
       button.setAttribute('aria-pressed', j === i)
       $('plot')
@@ -2174,6 +2348,9 @@ function drawReadings() {
     const button = el('button')
     button.append(el('small', '', time), el('b', '', v + ' °C'))
     button.onclick = () => choose(i)
+    const dot = $('plot').querySelectorAll('circle')[i]
+    dot.onclick = button.onclick
+    dot.style.cursor = 'pointer'
     $('samples').append(button)
   })
   choose(rows.length - 1)

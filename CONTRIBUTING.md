@@ -27,6 +27,7 @@ Set `CHROMIUM_PATH` to use a system Chromium executable. CI runs the tour and CS
 | Area | Source |
 | --- | --- |
 | Command parsing and sample model adapter | `src/cli.mjs` |
+| Compact output shared by CLI and browser | `src/brief.mjs` |
 | Git collection and scope storage | `src/scope.mjs` |
 | Console output and file URLs | `src/display.mjs` |
 | Git walkthrough and report | `src/report.mjs` and `src/review.*` |

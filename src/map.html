@@ -33,7 +33,14 @@
             Find file <kbd>/</kbd>
           </button>
         </div>
-        <button id="changeInfo" class="tag"></button>
+        <div class="row mapActions">
+          <button id="changeInfo" class="tag"></button>
+          <button
+            class="tag"
+            id="playTrace"
+            title="Follow one path toward a distant importer, up to eight steps"
+          ></button>
+        </div>
       </div>
       <div id="network" aria-label="Import relationships">
         <svg id="lines" aria-hidden="true"></svg>
@@ -41,6 +48,16 @@
         <div class="lane" id="center"></div>
         <div class="lane" id="outgoing"></div>
         <div id="emptyMap" hidden></div>
+      </div>
+      <div id="trailBar" hidden>
+        <div id="journey"></div>
+        <button
+          id="origin"
+          class="icon"
+          data-icon="replay"
+          title="Return to first file"
+          aria-label="Return to first file"
+        ></button>
       </div>
       <div class="mapBottom">
         <button id="scan" data-icon="inspect"></button>
@@ -67,11 +84,11 @@
       <div id="impact">
         <div class="row">
           <h2 id="impactTitle"></h2>
-          <button
-            class="tag"
-            id="playTrace"
-            title="Follow one path toward a distant importer, up to eight steps"
-          ></button>
+          <button id="impactAll" aria-pressed="true" class="tag">All</button>
+        </div>
+        <div id="depth" class="row">
+          <button id="direct"></button>
+          <button id="indirect"></button>
         </div>
         <p id="traceState" role="status"></p>
         <div id="impactList"></div>

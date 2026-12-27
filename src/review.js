@@ -68,6 +68,7 @@ function inspect(file) {
       const node = el('div', 'stage ' + kind)
       const symbol = el('div', 'symbol')
       symbol.append(icon(key, 22))
+      pop(symbol, i * 90)
       node.append(symbol, el('small', '', name), el('b', '', value))
       $('flow').append(node)
     })
@@ -181,7 +182,7 @@ $('return').onclick = () => {
   row.scrollIntoView({ block: 'center' })
 }
 document.addEventListener('keydown', (e) => {
-  if ($('reviewPane').hidden) return
+  if ($('reviewPane').hidden || $('briefDialog').open) return
   if (e.ctrlKey || e.altKey || e.metaKey) return
   if (e.key === '/' && e.target !== $('query')) {
     e.preventDefault()
@@ -201,6 +202,8 @@ document.addEventListener('keydown', (e) => {
 const options = ['All', 'Allowed', 'Blocked']
 function setFilter(value) {
   filter = value
+  for (const b of $('stats').querySelectorAll('button'))
+    b.setAttribute('aria-pressed', b.dataset.filter === filter)
   $('filters').style.setProperty('--at', options.indexOf(filter))
   for (const b of $('filters').children) b.setAttribute('aria-pressed', b.textContent === filter)
   renderFiles()
@@ -225,6 +228,7 @@ function paintSummary(actual, failures) {
       : snapshot
         ? 'No changes detected'
         : 'Scope saved'
+  pop($('ringIcon'))
   const allowedRatio = count ? (count - failures) / count : 1
   const setArc = (id, portion, offset) => {
     const circle = $(id)
@@ -247,11 +251,26 @@ function paintSummary(actual, failures) {
         ['lock', 'Blocked', failures, 'stop'],
       ]
   for (const [symbol, title, num, cls] of stats) {
-    const stat = el('div', 'stat ' + cls)
+    const stat = el(idle ? 'div' : 'button', 'stat ' + cls)
+    if (!idle) {
+      const value = title === 'Changed' ? 'All' : title
+      stat.setAttribute('aria-label', 'Filter ' + title.toLowerCase() + ' files')
+      stat.dataset.filter = value
+      stat.onclick = () => {
+        $('query').value = ''
+        setFilter(value)
+        if (!matchMedia('(min-width:761px)').matches)
+          document
+            .querySelector('.files')
+            .scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth', block: 'start' })
+      }
+    }
     const badge = el('div', 'statIcon')
     badge.append(icon(symbol, 20))
     stat.append(badge, el('b', '', num.toLocaleString()), el('small', '', title))
     $('stats').append(stat)
+    pop(badge, $('stats').childElementCount * 50)
+    enter(stat.querySelector('b'))
   }
 }
 function render() {
@@ -287,8 +306,9 @@ $('scope').ontoggle = () => {
     $('allowed').append(fragment)
   }
 }
+let mapSelection
 if (snapshot) {
-  for (const id of ['save', 'handoff', 'real']) $(id).hidden = false
+  for (const id of ['save', 'share', 'real']) $(id).hidden = false
   for (const key of ['base', 'head']) {
     $(key).textContent = snapshot[key].slice(0, 8)
     $(key).title = snapshot[key]
@@ -300,23 +320,54 @@ if (snapshot) {
       JSON.stringify(snapshot, null, 2),
       'application/json',
     )
-  $('handoff').onclick = () => {
-    const lines = [
+  function fullReview() {
+    return [
       'PatchKnot file review · ' + (snapshot.pass ? 'PASS' : 'BLOCKED'),
       'Base ' + snapshot.base,
       'HEAD ' + snapshot.head,
       ...files.map(
         (f) =>
-          label(f) +
-          ' ' +
-          ('"' + display(f.path) + '"') +
-          ' (' +
-          (f.layers.join(', ') || 'unchanged') +
-          ')',
+          label(f) + ' "' + display(f.path) + '" (' + (f.layers.join(', ') || 'unchanged') + ')',
       ),
-    ]
-    copyText(lines.join('\n'), 'Review')
+    ].join('\n')
   }
+  function compactText() {
+    return brief(
+      snapshot,
+      snapshot.graph ? ($('reviewPane').hidden ? mapSelection : selected?.path) : undefined,
+    )
+  }
+  const preview = $('briefDialog')
+  function previewMode(full) {
+    const body = full ? fullReview() : compactText()
+    const size = byteCount(body)
+    $('briefText').textContent = body
+    $('briefText').scrollTop = 0
+    $('briefSize').textContent =
+      size.toLocaleString() + (full ? ' bytes' : ' / ' + briefBytes + ' bytes')
+    $('byteTrack').hidden = full
+    $('byteTrack').firstElementChild.style.transform = 'scaleX(' + size / briefBytes + ')'
+    $('briefModes').style.setProperty('--at', full ? 1 : 0)
+    $('compactMode').setAttribute('aria-pressed', !full)
+    $('fullMode').setAttribute('aria-pressed', full)
+    $('copyPreview').onclick = () => {
+      preview.close()
+      copyText(body, full ? 'Review' : 'Brief')
+    }
+    enter($('briefText'), 4)
+  }
+  $('handoff').onclick = () => {
+    const body = compactText()
+    copyText(body, byteCount(body) + '-byte brief')
+  }
+  $('openBrief').onclick = () => {
+    $('briefModes').hidden = !snapshot.allowed.length
+    preview.showModal()
+    previewMode(false)
+  }
+  $('closeBrief').onclick = () => preview.close()
+  $('compactMode').onclick = () => previewMode(false)
+  $('fullMode').onclick = () => previewMode(true)
 } else {
   for (const id of ['tour', 'command']) $(id).hidden = false
   $('mode').textContent = 'Guided demo'

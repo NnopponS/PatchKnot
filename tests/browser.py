@@ -74,7 +74,15 @@ def actual_report(browser):
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
         page.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.copied=t}})")
         page.click('#handoff')
-        assert 'Blocked "unexpected.ts"' in page.evaluate('window.copied')
+        assert page.evaluate('window.copied') == run('check', '--brief').stdout.strip()
+        page.click('#openBrief')
+        assert page.inner_text('#briefText') == page.evaluate('window.copied')
+        page.click('#fullMode')
+        assert 'ALLOWED' in page.inner_text('#briefText').upper()
+        page.click('#copyPreview')
+        assert 'ui.ts' in page.evaluate('window.copied')
+        page.click('#stats .stop')
+        assert page.locator('.entry').count() == 1
         page.click('#copyPath')
         assert page.evaluate('window.copied') == 'unexpected.ts'
         with page.expect_download() as dl:
@@ -99,11 +107,16 @@ const files=Array.from({length:1200},(_,i)=>({
 const unusual='dir/'+'long'.repeat(50)+'</script><b>example</b>.ts'
 files.push({path:unusual,allowed:false,layers:['untracked']})
 console.log(await reportPage({base:'a'.repeat(40),head:'b'.repeat(40),files,
-  allowed:files.filter(f=>f.allowed).map(f=>f.path),pass:false}))
+  allowed:files.filter(f=>f.allowed).map(f=>f.path),changed:files.map(f=>f.path),blocked:[unusual],pass:false}))
 """
         path.write_bytes(subprocess.check_output(['node','--input-type=module','-e',script]))
         page.goto(path.resolve().as_uri())
         assert page.locator('.entry').count() == 60
+        page.click('#openBrief')
+        assert len(page.inner_text('#briefText').encode()) <= 768
+        assert page.locator('#briefText b').count() == 0
+        assert '1201 changed' in page.inner_text('#briefText')
+        page.keyboard.press('Escape')
         assert page.locator('#filename b').count() == 0
         assert '</script>' in page.inner_text('#filename')
         assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
@@ -202,6 +215,12 @@ def repository_demo(browser, width):
     assert 'Blocked' in page.inner_text('#tags')
     assert page.locator('#lines .pulse').count() == (4 if width <= 600 else 6)
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.click('#indirect')
+    assert page.locator('#impactList button').count() == 2
+    page.click('#direct')
+    assert page.locator('#impactList button').count() == 3
+    page.click('#impactAll')
+    assert page.locator('#impactList button').count() == 5
     if width <= 600:
         page.get_by_role('button', name='Next imports', exact=True).click()
         assert 'store.ts' in page.inner_text('#outgoing')
@@ -209,7 +228,13 @@ def repository_demo(browser, width):
     page.locator('#outgoing .tile').first.click()
     assert 'currency.ts' in page.inner_text('#focusPath')
     assert 'checkout.ts:1' in page.inner_text('#scanNote')
-    page.click('#prevFile')
+    assert page.is_visible('#trailBar')
+    page.click('#openBrief')
+    assert 'Focus "src/lib/currency.ts"' in page.inner_text('#briefText')
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.keyboard.press('Escape')
+    page.click('#journey button')
+    assert page.is_hidden('#trailBar')
     assert 'Impact · 5' in page.inner_text('#impactTitle')
     if width == 1300:
         page.click('#playTrace')
@@ -280,6 +305,10 @@ def working_map(browser):
         open_map(0, 'map')
         assert 'No scope' in page.inner_text('#changeInfo')
         assert page.is_hidden('#showReview')
+        page.click('#openBrief')
+        assert page.inner_text('#briefText') == run(0,'map','--brief').strip()
+        assert not page.is_visible('#fullMode')
+        page.keyboard.press('Escape')
         assert '1 circular group' in page.inner_text('#cycles')
         page.click('#cycles')
         assert page.locator('#hits button').count() == 2

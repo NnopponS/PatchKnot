@@ -16,7 +16,7 @@ npx --package=github:NnopponS/PatchKnot patchknot demo map
 
 ![Checkout repository map with three importers, a blocked file, three dependencies and an impact list](docs/repository-map.png)
 
-[Download the interactive example](https://github.com/NnopponS/PatchKnot/raw/refs/heads/main/examples/Repository.html) and open it in a browser. Press **Trace** to follow the impact of the blocked change. Switch to **Review** to see why Git flagged it. This demo uses a recorded example and never reads your project.
+[Download the interactive example](https://github.com/NnopponS/PatchKnot/raw/refs/heads/main/examples/Repository.html) and open it in a browser. Press **Trace** to follow the impact of the blocked change. Select a breadcrumb to jump back. Switch to **Review** to see why Git flagged it. This demo uses a recorded example and never reads your project.
 
 ## Install
 
@@ -49,6 +49,26 @@ After your agent edits the project, run `patchknot review --map`. To try a draft
 
 **Coverage.** The map scans literal relative imports in JavaScript and TypeScript on disk. It can miss aliases and computed imports. Other files still appear in Git review. Without an approved list, `map` opens in exploration mode. Use `check` for a CI gate. [Read about limits, privacy and JSON output](docs/repository-map.md).
 
+## Use fewer tokens with an agent
+
+Run these in the project root. The first command needs a saved scope or an explicit list of approved files. Replace the example file in the second command with your own.
+
+```sh
+patchknot check --brief
+patchknot map --brief --focus src/checkout/checkout.ts
+```
+
+Each successful report fits in **768 UTF-8 bytes**, including a trailing newline. The exit code still reflects the full check. The compact map includes the selected file, direct neighbors and line numbers. **Omitted** counts flag additional results. Use the full JSON locally for an exhaustive list.
+
+In the browser, **Copy brief** copies this compact output. The arrow beside it opens a preview with a byte count and, for scoped tasks, a full review option. All animation and formatting run locally.
+
+| Output on the checkout example | Full JSON | Brief |
+| --- | ---: | ---: |
+| Git check | 228 tokens | 32 tokens |
+| Repository map | 758 tokens | 135 tokens |
+
+Measured with `o200k_base` on the nine-file [checkout snapshot](examples/checkout.json), excluding the demo flag. The check excludes the graph. Counts cover output text only, including the final newline. Results vary with filenames, graph structure and tokenizer.
+
 ## Use on a project
 
 **Before editing**, run this from a clean Git working tree with at least one commit. Replace both example paths with your own.
@@ -66,7 +86,7 @@ patchknot review
 
 `check` prints a terminal summary. `review` also opens a local, filterable report with the Git state and the reason each file passed or failed. Both return **1** if there are unapproved paths or unresolved conflicts.
 
-Blocked files appear first. Press `/` to search across all files. With a file row focused, press `↑` or `↓` to inspect adjacent rows. **Copy review** copies the full list with Git states and commit IDs, even when a filter is active. **Save JSON** exports the snapshot. Check the paths before sharing either with an agent.
+Blocked files appear first. Press `/` to search across all files. With a file row focused, press `↑` or `↓` to inspect adjacent rows. Under **Copy brief**, choose **Full review** to copy every changed path, Git state and commit ID regardless of active filters. **Save JSON** exports the snapshot. Check the paths before sharing either with an agent.
 
 Each report is a self-contained HTML file. Rerun `patchknot review` after editing code or updating the CLI to generate a fresh report.
 

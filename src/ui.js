@@ -176,6 +176,8 @@ function renderGraph({ changed, gates }) {
     const failed =
       gates.some((g) => !g.pass && g.node === n.id) || (isLocked && changed.includes(n.id))
     const state = failed ? 'Blocked' : changed.includes(n.id) ? 'Changed' : 'Unchanged'
+    const activating = selected === n.id && card.getAttribute('aria-pressed') !== 'true'
+    const changedState = card.dataset.state !== state
     card.dataset.state = state
     card.setAttribute('aria-pressed', selected === n.id)
     card.setAttribute(
@@ -184,6 +186,7 @@ function renderGraph({ changed, gates }) {
     )
     const type = el('span', 'nodeIcon')
     type.append(icon(n.icon, 18))
+    if (activating || changedState) pop(type)
     const lockIcon = icon(isLocked ? 'lock' : 'open', 15)
     lockIcon.classList.add('nodeLock')
     card.replaceChildren(type, lockIcon, el('span', 'name', n.name), el('span', 'flag', state))
@@ -204,6 +207,9 @@ function renderGraph({ changed, gates }) {
 }
 function renderGates({ gates, pass }) {
   const count = gates.filter((g) => g.pass).length
+  const wasReady = $('status').classList.contains('positive')
+  if (wasReady !== pass) enter($('status'))
+  $('gateProgress').style.setProperty('--progress', count / gates.length)
   $('status').className = 'tag ' + (pass ? 'positive' : 'negative')
   $('status').textContent =
     (pass ? 'Ready' : 'Blocked') + ' · ' + count + '/' + gates.length + ' passed'
@@ -221,11 +227,14 @@ function renderGates({ gates, pass }) {
       }
       $('gates').append(button)
     }
-    button.className = g.pass ? 'pass' : 'fail'
+    const next = g.pass ? 'pass' : 'fail'
+    const flip = button.className !== next
+    button.className = next
     button.setAttribute('aria-pressed', gate === i)
     button.setAttribute('aria-label', g.name + (g.pass ? ' passed' : ' failed'))
     const indicator = el('span', 'indicator')
     indicator.append(icon(g.pass ? 'pass' : 'close', 15))
+    if (flip) pop(indicator, i * 45)
     button.replaceChildren(indicator, g.name)
   })
   const current = gates[gate]
@@ -288,6 +297,7 @@ function render() {
   renderGates(result)
   renderInspector()
   const dl = $('download')
+  if (dl.disabled && result.pass) pop(dl, 120)
   dl.disabled = !result.pass
   dl.replaceChildren(icon('down', 19))
   if (p.style !== 'icon') dl.append(el('span', '', 'Export CSV'))
@@ -318,6 +328,8 @@ function drawReadings() {
   )
   function choose(i) {
     $('reading').textContent = rows[i][1] + ' °C'
+    enter($('reading'), 4)
+    $('marker').style.transform = 'translate(' + points[i][0] + 'px,' + points[i][1] + 'px)'
     for (const [j, button] of Array.from($('samples').children).entries()) {
       button.setAttribute('aria-pressed', j === i)
       $('plot')
@@ -329,6 +341,9 @@ function drawReadings() {
     const button = el('button')
     button.append(el('small', '', time), el('b', '', v + ' °C'))
     button.onclick = () => choose(i)
+    const dot = $('plot').querySelectorAll('circle')[i]
+    dot.onclick = button.onclick
+    dot.style.cursor = 'pointer'
     $('samples').append(button)
   })
   choose(rows.length - 1)

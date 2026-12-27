@@ -15,7 +15,7 @@ export async function reportPage(report = null) {
   let html = await page(
     'review.html',
     'review.css',
-    graph ? ['review.js', 'map.js'] : ['review.js'],
+    graph ? ['brief.mjs', 'review.js', 'map.js'] : ['brief.mjs', 'review.js'],
   )
   if (graph) {
     const [layout, style] = await Promise.all([load('map.html'), load('map.css')])

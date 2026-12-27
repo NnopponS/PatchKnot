@@ -96,6 +96,11 @@
   padding: 24px 32px;
   gap: 20px;
   margin-bottom: 22px;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--blue) 3%, var(--card)),
+    var(--card) 45%
+  );
 }
 .summary-left {
   gap: 23px;
@@ -139,11 +144,12 @@
 #ringIcon {
   position: absolute;
   inset: 20%;
-  border-radius: 50%;
   justify-content: center;
   color: var(--tone);
-  background: var(--wash);
   transition: background 0.2s;
+  border-radius: 50%;
+  background: var(--wash);
+  box-shadow: 0 2px 6px var(--edge);
 }
 #stats {
   gap: clamp(26px, 4vw, 78px);
@@ -278,14 +284,6 @@ kbd {
   border-radius: 10px;
   letter-spacing: -0.02em;
 }
-.type:is([data-kind='js'], [data-kind='json']) {
-  color: #835200;
-  background: #ffedbb;
-}
-.type:is([data-kind='tsx'], [data-kind='jsx'], [data-kind='css']) {
-  color: #6e4cc6;
-  background: #eee7ff;
-}
 .file {
   min-width: 0;
   flex: 1;
@@ -405,7 +403,7 @@ kbd {
   width: 100%;
   height: 2px;
   z-index: -1;
-  background: var(--line);
+  background: linear-gradient(90deg, var(--line), color-mix(in srgb, var(--tone) 55%, var(--line)));
   transform-origin: left;
   animation: track 0.42s var(--ease) both;
 }
@@ -708,5 +706,171 @@ li + li {
   #ring {
     width: 56px;
     height: 56px;
+  }
+}
+.share {
+  background: var(--fill);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.share button:hover {
+  background: var(--track);
+}
+#handoff {
+  padding-inline: 14px 10px;
+  border-radius: 12px 0 0 12px;
+}
+#openBrief {
+  width: 34px;
+  position: relative;
+  border-radius: 0 12px 12px 0;
+}
+#openBrief::before {
+  content: '';
+  height: 19px;
+  width: 1px;
+  position: absolute;
+  left: 0;
+  background: color-mix(in srgb, var(--dim) 24%, transparent);
+}
+#openBrief svg {
+  transform: rotate(90deg);
+  width: 16px;
+}
+#briefDialog {
+  background: var(--card);
+  color: var(--ink);
+  padding: 0 20px 20px;
+  width: min(520px, 94vw);
+  max-height: 90dvh;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 100px #050c2840;
+  border-radius: 24px;
+}
+#briefDialog[open] {
+  animation: appear 0.25s var(--ease);
+}
+#briefDialog::backdrop {
+  background: #08163155;
+  backdrop-filter: blur(8px);
+}
+#briefDialog .sectionhead {
+  padding-inline: 0;
+}
+#briefText {
+  margin: 14px 0 18px;
+  text-align: left;
+  white-space: pre-wrap;
+  color: var(--ink);
+  border-radius: 14px;
+  background: var(--fill);
+  padding: 16px;
+  max-height: 45dvh;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.75;
+  tab-size: 2;
+  border: 1px solid var(--line);
+}
+#briefText::first-line {
+  font-weight: 700;
+  color: var(--accent);
+}
+.briefActions {
+  justify-content: space-between;
+  gap: 16px;
+}
+.briefActions > div {
+  flex: 1;
+  max-width: 55%;
+}
+#byteTrack {
+  background: var(--track);
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  margin-top: 6px;
+}
+#byteTrack i {
+  display: block;
+  background: var(--blue);
+  height: 100%;
+  transform-origin: left;
+  transition: transform 0.45s var(--ease);
+}
+@media (max-width: 720px) {
+  #handoff {
+    padding: 0;
+  }
+  #openBrief {
+    min-width: 32px;
+  }
+  #briefDialog {
+    padding: 0 14px 15px;
+  }
+  #briefText {
+    font-size: 12px;
+    padding: 12px;
+  }
+}
+@media (max-width: 375px) {
+  .top .logo {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .top .logo svg {
+    width: 27px;
+    height: 27px;
+  }
+  .top .tools button {
+    min-width: 36px;
+  }
+  .top #openBrief {
+    min-width: 29px;
+    width: 29px;
+  }
+}
+.files {
+  scroll-margin-top: 75px;
+}
+#stats button.stat {
+  text-align: left;
+  justify-content: normal;
+  align-items: normal;
+  row-gap: 0;
+  border-radius: 13px;
+  box-shadow: 0 0 0 0 transparent;
+}
+#stats .stat small {
+  line-height: 1.3;
+}
+#stats button.stat:hover {
+  box-shadow: 0 0 0 7px var(--fill);
+  background: var(--fill);
+}
+#stats button.stat[aria-pressed='true'] small {
+  color: var(--tone);
+  font-weight: 650;
+}
+.entry {
+  transition:
+    background-color 0.18s,
+    box-shadow 0.22s;
+}
+.entry[aria-pressed='true'] .type {
+  animation: stamp 0.3s var(--ease);
+}
+@keyframes stamp {
+  from {
+    transform: scale(0.8) rotate(-6deg);
+  }
+}
+details[open] ul {
+  animation: appear 0.3s var(--ease);
+}
+@media (max-width: 920px) {
+  #stats button.stat {
+    align-items: center;
+    gap: 2px;
   }
 }

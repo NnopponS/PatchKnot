@@ -34,6 +34,9 @@ jobs:
           "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" --version
           "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" demo --no-open
           "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" check --allow README.md --json
+          "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" map --brief --focus src/cli.mjs > "$RUNNER_TEMP/brief.txt"
+          test "$(wc -c < "$RUNNER_TEMP/brief.txt")" -le 768
+          grep -q 'Focus "src/cli.mjs"' "$RUNNER_TEMP/brief.txt"
           "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" map --json > "$RUNNER_TEMP/map.json"
           node -e "const data=require(process.argv[1]); if(!data.graph.links.length || data.pass!==null)process.exit(1)" "$RUNNER_TEMP/map.json"
       - name: Verify the GitHub quick start outside the checkout

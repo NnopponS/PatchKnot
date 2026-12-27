@@ -127,3 +127,25 @@ function downloadFile(name, body, type) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 3000)
 }
+function motion(target, frames, settings = {}) {
+  if (reduced.matches || !target.animate) return
+  return target.animate(frames, {
+    duration: 360,
+    easing: 'cubic-bezier(.2,.78,.24,1)',
+    ...settings,
+  })
+}
+function pop(target, delay = 0) {
+  motion(
+    target,
+    [
+      { opacity: 0.3, transform: 'scale(.72)' },
+      { opacity: 1, transform: 'scale(1.08)', offset: 0.65 },
+      { transform: 'scale(1)' },
+    ],
+    { duration: 340, delay, fill: 'backwards' },
+  )
+}
+reduced.addEventListener('change', () => {
+  if (reduced.matches) for (const a of document.getAnimations()) a.cancel()
+})

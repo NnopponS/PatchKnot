@@ -35,21 +35,16 @@
   --bad: #bd392c;
   --rose: #fff0ed;
   --red: #f86252;
-  --shadow: 0 9px 28px -16px #20366120, 0 2px 6px #19274905, 0 0 0 1px #2939590a;
   --mono: ui-monospace, 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
   --ease: cubic-bezier(0.2, 0.78, 0.27, 1);
+  --iris: #7155da;
+  --edge: color-mix(in srgb, var(--ink) 7%, transparent);
+  --shadow:
+    inset 0 1px 0 #ffffff8a, 0 12px 32px -16px #293c6118, 0 2px 5px #21355e06, 0 0 0 1px var(--edge);
 }
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --page: #101116;
-  --glass: #17191fd9;
-  --card: #1d2028;
-  --ink: #f3f5fc;
   --secondary: #c3c8d6;
-  --dim: #a2adc1;
-  --line: #333946;
-  --fill: #272b35;
-  --track: #303542;
   --accent: #92bdff;
   --blue: #2266d7;
   --tint: #223453;
@@ -59,7 +54,17 @@
   --bad: #ff9887;
   --rose: #482b2c;
   --red: #ff8070;
-  --shadow: 0 0 0 1px #fff1, 0 6px 24px #0002;
+  --page: #0d111b;
+  --card: #191f2d;
+  --glass: #101726df;
+  --fill: #222a3b;
+  --track: #2a3448;
+  --line: #303a4d;
+  --ink: #f3f6ff;
+  --dim: #a5b2cb;
+  --iris: #b49bfd;
+  --edge: #93aff224;
+  --shadow: inset 0 1px 0 #ffffff09, 0 14px 36px -18px #04070e88, 0 0 0 1px var(--edge);
 }
 body {
   margin: 0;
@@ -75,6 +80,13 @@ body {
   letter-spacing: -0.012em;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+  min-height: 100vh;
+  background-image: radial-gradient(
+    ellipse at 34% 0%,
+    color-mix(in srgb, var(--blue) 6%, transparent),
+    transparent 70%
+  );
+  background-repeat: no-repeat;
 }
 body,
 header,
@@ -179,21 +191,18 @@ button.soft {
   padding: 0 15px;
 }
 button.primary {
-  background: var(--blue);
   color: #fff;
   padding: 0 16px;
+  background: linear-gradient(175deg, #2a75f6, #155ad7);
   box-shadow:
-    inset 0 1px 0 #ffffff35,
-    0 3px 7px #1667e621;
+    inset 0 1px 0 #ffffff4a,
+    inset 0 0 0 1px #02348825,
+    0 4px 12px -4px #1460ce61;
 }
 @media (hover: hover) {
   button:enabled:is(.icon, .soft):hover {
     background: var(--track);
     color: var(--ink);
-  }
-  button:enabled.primary:hover {
-    background: #1456ca;
-    box-shadow: 0 4px 15px #1265da33;
   }
   a:hover {
     text-decoration: underline;
@@ -230,6 +239,7 @@ header {
   position: sticky;
   top: 0;
   z-index: 5;
+  box-shadow: 0 6px 18px -14px #21304e21;
 }
 .top,
 .logo,
@@ -504,6 +514,71 @@ main {
     scroll-behavior: auto !important;
   }
 }
+@media (hover: hover) {
+  button.primary:hover:enabled {
+    background: linear-gradient(175deg, #4187ff, #1c63e6);
+    box-shadow:
+      inset 0 1px 0 #ffffff77,
+      0 6px 18px -5px #1063ef79;
+  }
+}
+.logo svg path {
+  stroke-dasharray: 35;
+  animation: tie 0.85s var(--ease);
+}
+@keyframes tie {
+  from {
+    stroke-dashoffset: 35;
+  }
+}
+#theme .glyph {
+  animation: sunrise 0.38s var(--ease);
+}
+@keyframes sunrise {
+  from {
+    opacity: 0.2;
+    transform: rotate(-70deg) scale(0.5);
+  }
+}
+button:active .glyph {
+  transform: scale(0.94);
+}
+body .type[data-kind] {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(150deg, var(--file-color, #3986fc), var(--file-bottom, #245aca));
+  color: #fff;
+  box-shadow:
+    inset 0 1px 0 #fff4,
+    0 3px 6px #164b9c20;
+  letter-spacing: -0.02em;
+}
+.type[data-kind]:after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 8px;
+  height: 8px;
+  background: #ffffff55;
+  border-bottom-left-radius: 4px;
+}
+.type:is([data-kind='jsx'], [data-kind='tsx']) {
+  --file-color: #a473f7;
+  --file-bottom: #6e38c4;
+}
+.type:is([data-kind='js'], [data-kind='mjs'], [data-kind='cjs']) {
+  --file-color: #db8118;
+  --file-bottom: #a74b05;
+}
+.type:is([data-kind='json'], [data-kind='css']) {
+  --file-color: #10a4a8;
+  --file-bottom: #087376;
+}
+.type:is([data-kind='md'], [data-kind='py']) {
+  --file-color: #637793;
+  --file-bottom: #3f4d68;
+}
 
 .git {
   --tone: var(--accent);
@@ -603,6 +678,11 @@ main {
   padding: 24px 32px;
   gap: 20px;
   margin-bottom: 22px;
+  background: linear-gradient(
+    110deg,
+    color-mix(in srgb, var(--blue) 3%, var(--card)),
+    var(--card) 45%
+  );
 }
 .summary-left {
   gap: 23px;
@@ -646,11 +726,12 @@ main {
 #ringIcon {
   position: absolute;
   inset: 20%;
-  border-radius: 50%;
   justify-content: center;
   color: var(--tone);
-  background: var(--wash);
   transition: background 0.2s;
+  border-radius: 50%;
+  background: var(--wash);
+  box-shadow: 0 2px 6px var(--edge);
 }
 #stats {
   gap: clamp(26px, 4vw, 78px);
@@ -785,14 +866,6 @@ kbd {
   border-radius: 10px;
   letter-spacing: -0.02em;
 }
-.type:is([data-kind='js'], [data-kind='json']) {
-  color: #835200;
-  background: #ffedbb;
-}
-.type:is([data-kind='tsx'], [data-kind='jsx'], [data-kind='css']) {
-  color: #6e4cc6;
-  background: #eee7ff;
-}
 .file {
   min-width: 0;
   flex: 1;
@@ -912,7 +985,7 @@ kbd {
   width: 100%;
   height: 2px;
   z-index: -1;
-  background: var(--line);
+  background: linear-gradient(90deg, var(--line), color-mix(in srgb, var(--tone) 55%, var(--line)));
   transform-origin: left;
   animation: track 0.42s var(--ease) both;
 }
@@ -1217,6 +1290,172 @@ li + li {
     height: 56px;
   }
 }
+.share {
+  background: var(--fill);
+  border-radius: 12px;
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+.share button:hover {
+  background: var(--track);
+}
+#handoff {
+  padding-inline: 14px 10px;
+  border-radius: 12px 0 0 12px;
+}
+#openBrief {
+  width: 34px;
+  position: relative;
+  border-radius: 0 12px 12px 0;
+}
+#openBrief::before {
+  content: '';
+  height: 19px;
+  width: 1px;
+  position: absolute;
+  left: 0;
+  background: color-mix(in srgb, var(--dim) 24%, transparent);
+}
+#openBrief svg {
+  transform: rotate(90deg);
+  width: 16px;
+}
+#briefDialog {
+  background: var(--card);
+  color: var(--ink);
+  padding: 0 20px 20px;
+  width: min(520px, 94vw);
+  max-height: 90dvh;
+  border: 1px solid var(--line);
+  box-shadow: 0 24px 100px #050c2840;
+  border-radius: 24px;
+}
+#briefDialog[open] {
+  animation: appear 0.25s var(--ease);
+}
+#briefDialog::backdrop {
+  background: #08163155;
+  backdrop-filter: blur(8px);
+}
+#briefDialog .sectionhead {
+  padding-inline: 0;
+}
+#briefText {
+  margin: 14px 0 18px;
+  text-align: left;
+  white-space: pre-wrap;
+  color: var(--ink);
+  border-radius: 14px;
+  background: var(--fill);
+  padding: 16px;
+  max-height: 45dvh;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.75;
+  tab-size: 2;
+  border: 1px solid var(--line);
+}
+#briefText::first-line {
+  font-weight: 700;
+  color: var(--accent);
+}
+.briefActions {
+  justify-content: space-between;
+  gap: 16px;
+}
+.briefActions > div {
+  flex: 1;
+  max-width: 55%;
+}
+#byteTrack {
+  background: var(--track);
+  height: 5px;
+  overflow: hidden;
+  border-radius: 3px;
+  margin-top: 6px;
+}
+#byteTrack i {
+  display: block;
+  background: var(--blue);
+  height: 100%;
+  transform-origin: left;
+  transition: transform 0.45s var(--ease);
+}
+@media (max-width: 720px) {
+  #handoff {
+    padding: 0;
+  }
+  #openBrief {
+    min-width: 32px;
+  }
+  #briefDialog {
+    padding: 0 14px 15px;
+  }
+  #briefText {
+    font-size: 12px;
+    padding: 12px;
+  }
+}
+@media (max-width: 375px) {
+  .top .logo {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .top .logo svg {
+    width: 27px;
+    height: 27px;
+  }
+  .top .tools button {
+    min-width: 36px;
+  }
+  .top #openBrief {
+    min-width: 29px;
+    width: 29px;
+  }
+}
+.files {
+  scroll-margin-top: 75px;
+}
+#stats button.stat {
+  text-align: left;
+  justify-content: normal;
+  align-items: normal;
+  row-gap: 0;
+  border-radius: 13px;
+  box-shadow: 0 0 0 0 transparent;
+}
+#stats .stat small {
+  line-height: 1.3;
+}
+#stats button.stat:hover {
+  box-shadow: 0 0 0 7px var(--fill);
+  background: var(--fill);
+}
+#stats button.stat[aria-pressed='true'] small {
+  color: var(--tone);
+  font-weight: 650;
+}
+.entry {
+  transition:
+    background-color 0.18s,
+    box-shadow 0.22s;
+}
+.entry[aria-pressed='true'] .type {
+  animation: stamp 0.3s var(--ease);
+}
+@keyframes stamp {
+  from {
+    transform: scale(0.8) rotate(-6deg);
+  }
+}
+details[open] ul {
+  animation: appear 0.3s var(--ease);
+}
+@media (max-width: 920px) {
+  #stats button.stat {
+    align-items: center;
+    gap: 2px;
+  }
+}
 
     </style>
   </head>
@@ -1227,16 +1466,22 @@ li + li {
         <span id="mode">Git review</span>
         <div class="tools">
           <button class="icon" id="theme"></button>
-          <button
-            class="soft"
-            id="handoff"
-            data-icon="copy"
-            title="Copy review for your coding agent"
-            aria-label="Copy review"
-            hidden
-          >
-            <span class="wide">Copy review</span>
-          </button>
+          <div class="row share" id="share" hidden>
+            <button
+              id="handoff"
+              data-icon="copy"
+              title="Copy a compact agent brief"
+              aria-label="Copy brief"
+            >
+              <span class="wide">Copy brief</span>
+            </button>
+            <button
+              id="openBrief"
+              title="Preview or copy full review"
+              aria-label="Preview agent brief"
+              data-icon="right"
+            ></button>
+          </div>
           <button
             class="primary"
             id="save"
@@ -1364,6 +1609,24 @@ li + li {
         ></a>
       </footer>
     </main>
+    <dialog id="briefDialog" aria-labelledby="briefTitle">
+      <div class="sectionhead">
+        <h2 id="briefTitle" data-icon="terminal">Agent brief</h2>
+        <button class="icon" id="closeBrief" data-icon="close" aria-label="Close preview"></button>
+      </div>
+      <div id="briefModes" class="segments">
+        <button id="compactMode" aria-pressed="true">Compact</button>
+        <button id="fullMode" aria-pressed="false">Full review</button>
+      </div>
+      <pre id="briefText" tabindex="0"></pre>
+      <div class="briefActions row">
+        <div>
+          <small id="briefSize"></small>
+          <div id="byteTrack"><i></i></div>
+        </div>
+        <button id="copyPreview" class="primary" data-icon="copy">Copy</button>
+      </div>
+    </dialog>
     <script id="data" type="application/json">
       null
     </script>
@@ -1497,6 +1760,169 @@ function downloadFile(name, body, type) {
   a.click()
   setTimeout(() => URL.revokeObjectURL(a.href), 3000)
 }
+function motion(target, frames, settings = {}) {
+  if (reduced.matches || !target.animate) return
+  return target.animate(frames, {
+    duration: 360,
+    easing: 'cubic-bezier(.2,.78,.24,1)',
+    ...settings,
+  })
+}
+function pop(target, delay = 0) {
+  motion(
+    target,
+    [
+      { opacity: 0.3, transform: 'scale(.72)' },
+      { opacity: 1, transform: 'scale(1.08)', offset: 0.65 },
+      { transform: 'scale(1)' },
+    ],
+    { duration: 340, delay, fill: 'backwards' },
+  )
+}
+reduced.addEventListener('change', () => {
+  if (reduced.matches) for (const a of document.getAnimations()) a.cancel()
+})
+
+// Shared by the CLI and offline reports. Reserve the last byte for the CLI newline.
+const briefBytes = 768
+const encoder = new TextEncoder()
+const byteCount = (s) => encoder.encode(s).length
+const quoted = (s) =>
+  JSON.stringify(s).replace(
+    /[\u007f-\u009f\u2028-\u202e\u2066-\u2069]/g,
+    (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'),
+  )
+
+function graphIndex(report) {
+  const { nodes, links } = report.graph
+  const into = nodes.map(() => []),
+    out = nodes.map(() => [])
+  for (const link of links) {
+    into[link.to].push(link)
+    out[link.from].push(link)
+  }
+  const changed = new Set(report.changed)
+  const blocked = new Set(report.blocked)
+  const degree = (i) => into[i].length + out[i].length
+  const rank = nodes.map(
+    ({ path }, i) => (blocked.has(path) ? 4 : changed.has(path) ? 2 : 0) + Number(degree(i) > 0),
+  )
+  const all = nodes.map((_, i) => i).sort((a, b) => rank[b] - rank[a] || degree(b) - degree(a))
+  return { into, out, all }
+}
+
+function scanGap(node) {
+  return !['asset', 'parsed'].includes(node.status) || !!node.unresolved
+}
+
+function brief(report, focus) {
+  const { base, head, blocked, changed, files, graph, allowed } = report
+  const verdict = blocked.length ? 'BLOCKED' : allowed.length ? 'PASS' : 'UNSCOPED'
+  const lines = [
+    'PatchKnot ' +
+      verdict +
+      ' | ' +
+      changed.length +
+      ' changed, ' +
+      blocked.length +
+      ' blocked | ' +
+      (base === head ? '' : base.slice(0, 8) + '..') +
+      head.slice(0, 8),
+  ]
+  const failures = new Set(blocked)
+  const pending = []
+  let described
+  if (!allowed.length && blocked.length) lines.push('No scope')
+  const byPath = new Map(files.map((f) => [f.path, f]))
+  if (graph) {
+    const { nodes, links, cycles } = graph
+    const { into, out, all } = graphIndex(report)
+    const i = focus === undefined ? all[0] : nodes.findIndex((n) => n.path === focus)
+    if (i === -1) throw Error('Focus path not found. Use an exact repository-relative path.')
+    const gaps = nodes.filter(scanGap).length
+    lines.push(
+      'Map ' +
+        nodes.length +
+        ' files, ' +
+        links.length +
+        ' links, ' +
+        cycles +
+        ' cycles, ' +
+        gaps +
+        ' gaps',
+    )
+    if (i !== undefined) {
+      const n = nodes[i],
+        f = byPath.get(n.path)
+      const status = failures.has(n.path)
+        ? 'blocked'
+        : !allowed.length
+          ? 'unscoped'
+          : allowed.includes(n.path)
+            ? 'listed'
+            : 'unlisted'
+      const name = quoted(n.path)
+      if (byteCount(name) <= 180 && !f?.conflict && !f?.pathBytes) described = n.path
+      lines.push(
+        'Focus ' +
+          (byteCount(name) > 180 ? '[long path omitted]' : name) +
+          ' (' +
+          [
+            status,
+            ...(f?.layers ?? []),
+            n.status,
+            n.cycle && 'cycle ' + n.cycle,
+            n.unresolved && n.unresolved + ' unresolved',
+          ]
+            .filter(Boolean)
+            .join(', ') +
+          ')',
+      )
+      lines.push('Imports ' + out[i].length + ' | Imported by ' + into[i].length)
+      for (let j = 0; j < Math.max(into[i].length, out[i].length); j++) {
+        const a = into[i][j],
+          b = out[i][j]
+        if (a) pending.push(['Imported by', nodes[a.from].path, 'L' + a.line])
+        if (b) pending.push(['Imports', nodes[b.to].path, 'L' + b.line])
+      }
+    }
+  }
+  // Keep whole records and exact omission counts, even for non-ASCII names.
+  const changes = (blocked.length ? blocked : changed).filter((path) => path !== described)
+  const records = changes.map((path) => {
+    const file = byPath.get(path)
+    const tag = file.conflict
+      ? 'Conflict'
+      : file.pathBytes
+        ? 'Non-UTF8'
+        : failures.has(path)
+          ? 'Blocked'
+          : file.allowed
+            ? 'Allowed'
+            : 'Changed'
+    return [tag, path, file.layers.join('+')]
+  })
+  let used = byteCount(lines.join('\n')) + 1
+  const skipped = []
+  function add(rows, limit, kind) {
+    let shown = 0
+    for (const [label, path, info] of rows) {
+      if (shown === limit || used >= briefBytes - 72) break
+      if (path.length > briefBytes) continue
+      const item = label + ' ' + quoted(path) + ' ' + info
+      const bytes = byteCount(item) + 1
+      if (used + bytes > briefBytes - 72) continue
+      lines.push(item)
+      used += bytes
+      shown++
+    }
+    if (rows.length > shown) skipped.push(rows.length - shown + ' ' + kind)
+  }
+  add(records, graph ? 3 : 6, blocked.length ? 'blockers' : 'changes')
+  add(pending, 6, 'links')
+  if (skipped.length) lines.push('Omitted ' + skipped.join(', '))
+  return lines.join('\n')
+}
 
 const snapshot = JSON.parse($('data').textContent)
 const permitted = ['src/Lobby.tsx', 'tests/lobby.test.ts']
@@ -1568,6 +1994,7 @@ function inspect(file) {
       const node = el('div', 'stage ' + kind)
       const symbol = el('div', 'symbol')
       symbol.append(icon(key, 22))
+      pop(symbol, i * 90)
       node.append(symbol, el('small', '', name), el('b', '', value))
       $('flow').append(node)
     })
@@ -1681,7 +2108,7 @@ $('return').onclick = () => {
   row.scrollIntoView({ block: 'center' })
 }
 document.addEventListener('keydown', (e) => {
-  if ($('reviewPane').hidden) return
+  if ($('reviewPane').hidden || $('briefDialog').open) return
   if (e.ctrlKey || e.altKey || e.metaKey) return
   if (e.key === '/' && e.target !== $('query')) {
     e.preventDefault()
@@ -1701,6 +2128,8 @@ document.addEventListener('keydown', (e) => {
 const options = ['All', 'Allowed', 'Blocked']
 function setFilter(value) {
   filter = value
+  for (const b of $('stats').querySelectorAll('button'))
+    b.setAttribute('aria-pressed', b.dataset.filter === filter)
   $('filters').style.setProperty('--at', options.indexOf(filter))
   for (const b of $('filters').children) b.setAttribute('aria-pressed', b.textContent === filter)
   renderFiles()
@@ -1725,6 +2154,7 @@ function paintSummary(actual, failures) {
       : snapshot
         ? 'No changes detected'
         : 'Scope saved'
+  pop($('ringIcon'))
   const allowedRatio = count ? (count - failures) / count : 1
   const setArc = (id, portion, offset) => {
     const circle = $(id)
@@ -1747,11 +2177,26 @@ function paintSummary(actual, failures) {
         ['lock', 'Blocked', failures, 'stop'],
       ]
   for (const [symbol, title, num, cls] of stats) {
-    const stat = el('div', 'stat ' + cls)
+    const stat = el(idle ? 'div' : 'button', 'stat ' + cls)
+    if (!idle) {
+      const value = title === 'Changed' ? 'All' : title
+      stat.setAttribute('aria-label', 'Filter ' + title.toLowerCase() + ' files')
+      stat.dataset.filter = value
+      stat.onclick = () => {
+        $('query').value = ''
+        setFilter(value)
+        if (!matchMedia('(min-width:761px)').matches)
+          document
+            .querySelector('.files')
+            .scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth', block: 'start' })
+      }
+    }
     const badge = el('div', 'statIcon')
     badge.append(icon(symbol, 20))
     stat.append(badge, el('b', '', num.toLocaleString()), el('small', '', title))
     $('stats').append(stat)
+    pop(badge, $('stats').childElementCount * 50)
+    enter(stat.querySelector('b'))
   }
 }
 function render() {
@@ -1787,8 +2232,9 @@ $('scope').ontoggle = () => {
     $('allowed').append(fragment)
   }
 }
+let mapSelection
 if (snapshot) {
-  for (const id of ['save', 'handoff', 'real']) $(id).hidden = false
+  for (const id of ['save', 'share', 'real']) $(id).hidden = false
   for (const key of ['base', 'head']) {
     $(key).textContent = snapshot[key].slice(0, 8)
     $(key).title = snapshot[key]
@@ -1800,23 +2246,54 @@ if (snapshot) {
       JSON.stringify(snapshot, null, 2),
       'application/json',
     )
-  $('handoff').onclick = () => {
-    const lines = [
+  function fullReview() {
+    return [
       'PatchKnot file review · ' + (snapshot.pass ? 'PASS' : 'BLOCKED'),
       'Base ' + snapshot.base,
       'HEAD ' + snapshot.head,
       ...files.map(
         (f) =>
-          label(f) +
-          ' ' +
-          ('"' + display(f.path) + '"') +
-          ' (' +
-          (f.layers.join(', ') || 'unchanged') +
-          ')',
+          label(f) + ' "' + display(f.path) + '" (' + (f.layers.join(', ') || 'unchanged') + ')',
       ),
-    ]
-    copyText(lines.join('\n'), 'Review')
+    ].join('\n')
   }
+  function compactText() {
+    return brief(
+      snapshot,
+      snapshot.graph ? ($('reviewPane').hidden ? mapSelection : selected?.path) : undefined,
+    )
+  }
+  const preview = $('briefDialog')
+  function previewMode(full) {
+    const body = full ? fullReview() : compactText()
+    const size = byteCount(body)
+    $('briefText').textContent = body
+    $('briefText').scrollTop = 0
+    $('briefSize').textContent =
+      size.toLocaleString() + (full ? ' bytes' : ' / ' + briefBytes + ' bytes')
+    $('byteTrack').hidden = full
+    $('byteTrack').firstElementChild.style.transform = 'scaleX(' + size / briefBytes + ')'
+    $('briefModes').style.setProperty('--at', full ? 1 : 0)
+    $('compactMode').setAttribute('aria-pressed', !full)
+    $('fullMode').setAttribute('aria-pressed', full)
+    $('copyPreview').onclick = () => {
+      preview.close()
+      copyText(body, full ? 'Review' : 'Brief')
+    }
+    enter($('briefText'), 4)
+  }
+  $('handoff').onclick = () => {
+    const body = compactText()
+    copyText(body, byteCount(body) + '-byte brief')
+  }
+  $('openBrief').onclick = () => {
+    $('briefModes').hidden = !snapshot.allowed.length
+    preview.showModal()
+    previewMode(false)
+  }
+  $('closeBrief').onclick = () => preview.close()
+  $('compactMode').onclick = () => previewMode(false)
+  $('fullMode').onclick = () => previewMode(true)
 } else {
   for (const id of ['tour', 'command']) $(id).hidden = false
   $('mode').textContent = 'Guided demo'

@@ -6,19 +6,13 @@ function mountMap(report) {
   const approved = new Set(report.allowed)
   const draft = new Set(approved)
   const blockedPaths = new Set(report.blocked)
-  const into = nodes.map(() => []),
-    out = nodes.map(() => [])
-  for (const link of links) {
-    into[link.to].push(link)
-    out[link.from].push(link)
-  }
-  const all = nodes.map((_, i) => i)
+  const { into, out, all } = graphIndex(report)
   const title = (i) => display(nodes[i].path)
   const fileName = (i) => title(i).split('/').at(-1)
   const folder = (i) => title(i).split('/').slice(0, -1).join('/') || '.'
   const touched = (i) => lookup.has(nodes[i].path)
   const blocked = (i) => blockedPaths.has(nodes[i].path)
-  const issue = (i) => !['asset', 'parsed'].includes(nodes[i].status) || nodes[i].unresolved
+  const issue = (i) => scanGap(nodes[i])
   const state = (i) =>
     blocked(i)
       ? 'Blocked'
@@ -29,12 +23,7 @@ function mountMap(report) {
         : approved.has(nodes[i].path)
           ? 'Listed'
           : ''
-  const weight = (i) =>
-    (blocked(i) ? 4 : touched(i) ? 2 : 0) + Number(!!(into[i].length + out[i].length))
-  all.sort(
-    (a, b) =>
-      weight(b) - weight(a) || into[b].length + out[b].length - into[a].length - out[a].length,
-  )
+  let depthFilter = 0
   let active = all[0],
     mode = 0,
     limits = 60,
@@ -53,7 +42,7 @@ function mountMap(report) {
   $('mode').textContent = sample ? 'Offline demo' : 'Repository'
   $('repoName').textContent = display(name)
   $('repoHead').append(sample ? 'Sample repository' : 'Working tree · ' + report.head.slice(0, 8))
-  $('mapTabs').hidden = $('handoff').hidden = !scoped
+  $('mapTabs').hidden = !scoped
   $('showReview').append(' (' + report.changed.length + ')')
   $('changeInfo').classList.add(
     report.blocked.length ? 'negative' : scoped ? 'positive' : 'neutral',
@@ -121,7 +110,43 @@ function mountMap(report) {
   function stopTrace() {
     clearTimeout(timer)
     trace = null
+    $('network').classList.remove('tracing')
   }
+  $('openBrief').addEventListener('click', () => {
+    if (trace) {
+      stopTrace()
+      drawImpact()
+    }
+  })
+  function paintTrail() {
+    const bar = $('trailBar')
+    bar.hidden = !trail.length
+    const journey = $('journey')
+    journey.replaceChildren()
+    if (bar.hidden) return
+    const count = narrow.matches ? 2 : 4
+    const offset = Math.max(0, trail.length - count + 1)
+    for (let i = offset; i <= trail.length; i++) {
+      if (i !== offset) journey.append(icon('right', 14))
+      const current = i === trail.length
+      const id = current ? active : trail[i]
+      const b = el(current ? 'span' : 'button', 'cut', fileName(id))
+      b.title = title(id)
+      if (!current) b.onclick = () => rewind(i)
+      journey.append(b)
+    }
+    enter(journey, 3)
+  }
+  function rewind(index) {
+    stopTrace()
+    active = trail[index]
+    trail.length = index
+    arrival = null
+    pages.fill(0)
+    paint()
+  }
+  $('origin').onclick = () => rewind(0)
+
   function switchPane(map) {
     stopTrace()
     $('reviewPane').hidden = map
@@ -171,12 +196,21 @@ function mountMap(report) {
         behavior: reduced.matches ? 'instant' : 'smooth',
       })
   }
-  $('prevFile').onclick = () => {
-    stopTrace()
-    active = trail.pop()
-    arrival = null
-    pages.fill(0)
-    paint()
+  $('prevFile').onclick = () => rewind(trail.length - 1)
+  function emphasize(card, on) {
+    if (!card) return
+    const key = card.dataset.edge
+    const wire = $('lines').querySelector('[data-edge="' + key + '"]')
+    card.classList.toggle('lit', on)
+    wire?.classList.toggle('lit', on)
+    $('lines').classList.toggle('emphasis', !!$('lines').querySelector('.lit'))
+  }
+  function linkEvents(button, getCard) {
+    for (const type of ['pointerenter', 'focus', 'pointerleave', 'blur']) {
+      button.addEventListener(type, () =>
+        emphasize(getCard(), type === 'pointerenter' || type === 'focus'),
+      )
+    }
   }
   function tile(i, link) {
     const path = nodes[i].path
@@ -194,6 +228,11 @@ function mountMap(report) {
     row.append(type)
     if (state(i)) row.append(el('span', 'flag', state(i)))
     else if (nodes[i].cycle) row.append(icon('replay', 15))
+    b.dataset.node = i
+    if (link) {
+      b.dataset.edge = link.from + '-' + link.to
+      linkEvents(b, () => b)
+    }
     b.title =
       title(i) + (link ? ' · ' + link.kind + ' at ' + title(link.from) + ':' + link.line : '')
     b.setAttribute('aria-label', b.title + (state(i) ? ' · ' + state(i) : ''))
@@ -244,14 +283,18 @@ function mountMap(report) {
   }
   function draw() {
     if (pane.hidden || center.hidden || !center.querySelector('.tile')) return
-    const svg = $('lines'),
-      base = svg.getBoundingClientRect()
+    const svg = $('lines')
     const vertical = narrow.matches
     const point = (node, end) => {
-      const r = node.getBoundingClientRect()
+      const r = {
+        x: node.offsetLeft + node.parentElement.offsetLeft,
+        y: node.offsetTop + node.parentElement.offsetTop,
+        width: node.offsetWidth,
+        height: node.offsetHeight,
+      }
       return [
-        r.x - base.x + r.width * (vertical ? 0.5 : end ? 1 : 0),
-        r.y - base.y + r.height * (vertical ? (end ? 1 : 0) : 0.5),
+        r.x + r.width * (vertical ? 0.5 : end ? 1 : 0),
+        r.y + r.height * (vertical ? (end ? 1 : 0) : 0.5),
       ]
     }
     let html = ''
@@ -273,20 +316,52 @@ function mountMap(report) {
           u +
           ' ' +
           v
-        html +=
-          '<path class="cord" d="' +
-          d +
-          '"/><path class="cord pulse" d="' +
-          d +
-          '"/><path fill="var(--accent)" transform="translate(' +
-          u +
-          ' ' +
-          v +
-          ') rotate(' +
-          (vertical ? 90 : 0) +
-          ')" d="M-10 -4L-2 0L-10 4Z"/>'
+        const direction = side === incoming ? 'in' : 'out'
+        const offset = side === incoming ? 0 : 0.22
+        html += `<g class="${direction}" data-edge="${card.dataset.edge}" style="--lag:${offset}s">
+          <path class="cord" d="${d}"/>
+          <path class="pulse" pathLength="100" d="${d}"/>
+          <circle cx="${x}" cy="${y}" r="3"/>
+          <path transform="translate(${u} ${v}) rotate(${vertical ? 90 : 0})" d="M-10 -4L-1 0L-10 4Z"/>
+        </g>`
       }
     svg.innerHTML = html
+    svg.classList.remove('emphasis')
+    for (const card of $('network').querySelectorAll('.tile.lit')) emphasize(card, true)
+  }
+  function tilePositions() {
+    const positions = new Map()
+    if (!reduced.matches)
+      for (const card of $('network').querySelectorAll('.tile')) {
+        if (card.getClientRects().length)
+          positions.set(card.dataset.node, card.getBoundingClientRect())
+      }
+    return positions
+  }
+  function animateTiles(previous) {
+    if (reduced.matches) return
+    const cards = Array.from($('network').querySelectorAll('.tile')).filter(
+      (b) => b.getClientRects().length,
+    )
+    const boxes = cards.map((b) => b.getBoundingClientRect())
+    cards.forEach((b, index) => {
+      const old = previous.get(b.dataset.node),
+        now = boxes[index]
+      const pivot = b.parentElement === center
+      const dx = old ? old.left - now.left : 0,
+        dy = old ? old.top - now.top : 10
+      if (old && Math.abs(dx) + Math.abs(dy) < 1) return
+      const start =
+        'translate(' + dx + 'px,' + dy + 'px) scale(' + (old?.width / now.width || 0.965) + ')'
+      motion(
+        b,
+        [
+          { opacity: old ? 1 : 0, transform: start, zIndex: pivot ? '3' : '2' },
+          { opacity: 1, transform: 'none', zIndex: pivot ? '3' : '2' },
+        ],
+        { duration: old ? 435 : 350, delay: old ? 0 : 20 * index, fill: 'backwards' },
+      )
+    })
   }
   function network() {
     const isolated = active === undefined || (!into[active].length && !out[active].length)
@@ -345,14 +420,42 @@ function mountMap(report) {
     list.replaceChildren()
     $('impactTitle').textContent = 'Impact · ' + impact.length
     $('playTrace').disabled = !impact.length && !trace
-    $('playTrace').replaceChildren(icon(trace ? 'stop' : 'play', 14), trace ? 'Stop' : 'Trace')
+    const label = trace ? 'Stop' : 'Trace'
+    $('playTrace').setAttribute('aria-label', label)
+    $('playTrace').replaceChildren(icon(trace ? 'stop' : 'play', 15), el('span', '', label))
+    $('playTrace').classList.toggle('playing', !!trace)
+    $('network').classList.toggle('tracing', !!trace)
+    const direct = impact.filter((item) => item.depth === 1).length
+    $('depth').hidden = $('impactAll').hidden = !impact.length
+    $('impactAll').setAttribute('aria-pressed', depthFilter === 0)
+    for (const [id, count, k] of [
+      ['direct', direct, 1],
+      ['indirect', impact.length - direct, 2],
+    ]) {
+      const button = $(id)
+      button.disabled = count === 0
+      button.setAttribute('aria-pressed', depthFilter === k)
+      const meter = el('span', 'meter')
+      const bar = el('i')
+      bar.style.width = (100 * count) / (impact.length || 1) + '%'
+      meter.append(bar)
+      button.replaceChildren(
+        el('span', '', k === 1 ? 'Direct' : 'Indirect'),
+        el('b', '', count),
+        meter,
+      )
+    }
+    const visible = impact.filter(
+      (s) => !depthFilter || (depthFilter === 1 ? s.depth === 1 : s.depth > 1),
+    )
+
     $('traceState').textContent = trace
       ? 'Step ' + trace.at + ' of ' + trace.steps.length + ' · following importers'
       : impact.length
-        ? 'Files that import this file directly or indirectly.'
+        ? ''
         : 'No other importers found in this scan.'
     function more(from) {
-      for (const s of impact.slice(from, from + 24)) {
+      for (const s of visible.slice(from, from + 24)) {
         const b = el('button')
         const row = el('span')
         row.append(
@@ -365,10 +468,11 @@ function mountMap(report) {
         )
         b.append(el('i', '', s.depth), row, icon('right', 15))
         b.title = title(s.id) + ' · ' + s.depth + ' hop(s)'
+        linkEvents(b, () => incoming.querySelector('[data-node="' + s.id + '"]'))
         b.onclick = () => jump(s.id, s.link)
         list.append(b)
       }
-      if (impact.length > from + 24) {
+      if (visible.length > from + 24) {
         const next = el('button', 'soft', 'Show more')
         next.onclick = () => {
           next.remove()
@@ -379,6 +483,18 @@ function mountMap(report) {
     }
     more(0)
     list.scrollTop = 0
+  }
+  for (const [id, k] of [
+    ['impactAll', 0],
+    ['direct', 1],
+    ['indirect', 2],
+  ]) {
+    $(id).onclick = () => {
+      stopTrace()
+      depthFilter = depthFilter === k ? 0 : k
+      drawImpact()
+      enter($('impactList'), 5)
+    }
   }
   $('playTrace').onclick = () => {
     if (trace) {
@@ -415,8 +531,13 @@ function mountMap(report) {
     )
   }
   function paint() {
+    const previous = tilePositions()
+    depthFilter = 0
+    mapSelection = nodes[active]?.path
     $('prevFile').disabled = !trail.length
     network()
+    animateTiles(previous)
+    paintTrail()
     updateDraft()
     $('impact').hidden = $('current').hidden = $('pathCopy').hidden = active === undefined
     if (active === undefined) return
@@ -462,7 +583,7 @@ function mountMap(report) {
     $('scanNote').textContent = [note, status(active)].filter(Boolean).join(' ')
     drawImpact()
     enter($('current'), 4)
-    enter($('network'), 4)
+    enter($('impactList'), 4)
   }
   $('pathCopy').onclick = () => copyText(nodes[active].path, 'File path')
   $('include').onclick = () => {
@@ -618,7 +739,10 @@ function mountMap(report) {
   $('filePicker').onclick = () => openFiles(0)
   $('changeInfo').onclick = () => openFiles(1)
   new ResizeObserver(draw).observe($('network'))
-  narrow.addEventListener('change', network)
+  narrow.addEventListener('change', () => {
+    network()
+    paintTrail()
+  })
   document.fonts.ready.then(draw)
   switchPane(true)
 }
