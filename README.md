@@ -23,7 +23,7 @@ The guided demo opens sample data in your browser. It never reads your project. 
 Use Node.js 22 or newer and Git. Install from GitHub to get the `patchknot` command.
 
 ```sh
-npm install --global github:NnopponS/PatchKnot
+npm install --global https://github.com/NnopponS/PatchKnot/archive/refs/heads/main.tar.gz
 patchknot --help
 ```
 

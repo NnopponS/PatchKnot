@@ -40,5 +40,5 @@ jobs:
           npm_config_ignore_scripts: 'true'
         run: |
           npx --yes --package="github:$GITHUB_REPOSITORY#$GITHUB_SHA" patchknot demo --no-open
-          npm install --global --prefix "$RUNNER_TEMP/global" --no-audit --no-fund "github:$GITHUB_REPOSITORY#$GITHUB_SHA"
+          npm install --global --prefix "$RUNNER_TEMP/global" --no-audit --no-fund "https://github.com/$GITHUB_REPOSITORY/archive/$GITHUB_SHA.tar.gz"
           "$RUNNER_TEMP/global/bin/patchknot" --help
