@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.gif binary
+PatchKnot.html linguist-generated=true
+examples/Export.html linguist-generated=true

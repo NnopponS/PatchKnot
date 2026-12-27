@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>PatchKnot · Export readings</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="bar">
+        <strong class="brand"
+          ><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#244e42" />
+            <path
+              d="M9 10h5c11 0 0 16 12 16M9 26h5c11 0 0-16 12-16"
+              stroke="#d7fa98"
+              fill="none"
+              stroke-width="2.6"
+            />
+            <g fill="white">
+              <circle cx="9" cy="10" r="3" />
+              <circle cx="9" cy="26" r="3" />
+              <circle cx="26" cy="10" r="3" />
+              <circle cx="26" cy="26" r="3" />
+            </g></svg
+          >PatchKnot</strong
+        ><small>Offline demo</small
+        ><button id="load" title="Open a local JSON proposal">Load JSON</button
+        ><input type="file" id="picker" hidden accept=".json,application/json" /><button id="reset">
+          Reset
+        </button>
+      </div>
+    </header>
+    <main>
+      <p id="message" role="status" hidden></p>
+      <div class="heading">
+        <div>
+          <div class="eyebrow">WORKSPACE &nbsp; / &nbsp; SENSOR LOG</div>
+          <h1>Export readings</h1>
+        </div>
+        <div class="switch">
+          <button id="bad">First draft</button><button id="good">Corrected draft</button>
+        </div>
+      </div>
+      <div class="layout">
+        <div class="maincol">
+          <section>
+            <div class="title"><b>Feature map</b><span id="scope"></span></div>
+            <div class="canvas">
+              <div id="diagram"><svg id="wires" aria-hidden="true"></svg></div>
+            </div>
+            <div class="legend">
+              <span><i></i>Unchanged</span><span><i></i>Changed</span><span><i></i>Blocked</span>
+            </div>
+          </section>
+          <section class="checks">
+            <div class="title">
+              <b>Review gates</b><strong id="status" aria-live="polite"></strong>
+            </div>
+            <div id="gates"></div>
+            <div id="detail" aria-live="polite"></div>
+          </section>
+        </div>
+        <aside>
+          <section id="inspector">
+            <div class="title"><b>Selected block</b><button id="lock"></button></div>
+            <div class="pad">
+              <h2 id="node"></h2>
+              <code id="path"></code>
+              <p id="why"></p>
+              <div class="eyebrow">PLANNED LOGIC</div>
+              <pre id="code"></pre>
+              <div class="eyebrow">PROPOSED CHANGE</div>
+              <div id="diff"></div>
+            </div>
+          </section>
+          <section>
+            <div class="title"><b>App preview</b><small id="source">Fixture</small></div>
+            <div class="pad">
+              <div class="row"><b>Temperature</b><button id="download" disabled></button></div>
+              <div id="hint"></div>
+              <div id="samples"></div>
+              <div id="note"></div>
+            </div>
+          </section>
+        </aside>
+      </div>
+      <footer>
+        <button
+          id="back"
+          onclick="document.getElementById('diagram').scrollIntoView({block:'center'})"
+        >
+          Back to map</button
+        >Demo data only · Select a block to inspect its logic or change its lock. No repository
+        files are modified.
+      </footer>
+    </main>
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>

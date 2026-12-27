@@ -1,0 +1,40 @@
+# Contributing to PatchKnot
+
+The easiest way to help is to show a small Git change that PatchKnot misclassifies. Describe which files were approved, which changed, and what you expected. Use invented paths if your project is private.
+
+## Local development
+
+Use Node.js 22+ and Git. The CLI and both demos have no runtime package dependencies.
+
+```sh
+node cli.mjs --help
+node --test
+node build.mjs
+node cli.mjs demo
+```
+
+For the optional browser tests, run these commands in a Python virtual environment.
+
+```sh
+python -m pip install playwright
+python -m playwright install chromium
+python tests/browser.py
+```
+
+Set CHROMIUM_PATH to use a system Chromium executable. The browser suite checks the three-step tour, a real Git report, the CSV walkthrough and the downloaded files.
+
+| Area | Source |
+| --- | --- |
+| Command parsing and sample model adapter | `src/cli.mjs` |
+| Git collection and scope storage | `src/scope.mjs` |
+| Console output and file URLs | `src/display.mjs` |
+| Git walkthrough and report | `src/report.mjs` and `src/review.*` |
+| CSV experiment | `src/core.mjs`, `src/index.html`, `src/style.css`, `src/ui.js` |
+
+## Before opening a pull request
+
+- Add a regression test for observable changes. Run it against a temporary repository.
+- Keep the exit code contract. Reproduce blocked, passing and invalid inputs.
+- Run `node build.mjs` and include any regenerated HTML. Never edit the generated files directly.
+- Use sample repositories or fictional paths in screenshots. Keep private content out of diagnostics.
+- Describe the before/after behavior and tests in the pull request.

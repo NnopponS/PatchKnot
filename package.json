@@ -1,0 +1,39 @@
+{
+  "name": "patchknot",
+  "version": "0.1.0",
+  "description": "Review a coding agent's Git changes against a list of approved files.",
+  "type": "module",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/NnopponS/PatchKnot.git"
+  },
+  "homepage": "https://github.com/NnopponS/PatchKnot#readme",
+  "bugs": "https://github.com/NnopponS/PatchKnot/issues",
+  "keywords": [
+    "git",
+    "cli",
+    "code-review",
+    "ai-agents",
+    "developer-tools"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "patchknot": "./cli.mjs"
+  },
+  "files": [
+    "cli.mjs",
+    "src",
+    "PatchKnot.html",
+    "examples/proposal.json",
+    "examples/Export.html",
+    "docs/agent-workflow.md"
+  ],
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.mjs",
+    "demo": "node cli.mjs demo"
+  }
+}

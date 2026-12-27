@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'"
+    />
+    <title>PatchKnot · Git review</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div class="logo">
+          <svg width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="10" fill="#d1fa82" />
+            <path
+              d="M9 10H13C23 10 13 26 27 26M9 26H13C23 26 13 10 27 10"
+              stroke="#17271e"
+              stroke-width="2.7"
+            />
+            <g fill="#17271e">
+              <circle cx="9" cy="10" r="3" />
+              <circle cx="9" cy="26" r="3" />
+              <circle cx="27" cy="10" r="3" />
+              <circle cx="27" cy="26" r="3" />
+            </g></svg
+          >PatchKnot
+        </div>
+        <span class="toplabel" id="mode">Git review</span>
+        <div id="steps" aria-label="Walkthrough steps" hidden></div>
+        <button id="save" hidden>Save JSON</button>
+      </div>
+    </header>
+    <main class="wrap">
+      <div id="tour" hidden>
+        <div class="copy">
+          <div class="eyebrow" id="index"></div>
+          <h1 id="title"></h1>
+          <p id="subtitle"></p>
+        </div>
+        <div class="controls">
+          <button id="prev" aria-label="Previous step">←</button
+          ><button class="next" id="next"></button>
+        </div>
+      </div>
+      <div id="command" hidden>
+        <span aria-hidden="true">$</span><code id="cmd"></code
+        ><button id="copy" aria-label="Copy command">Copy</button>
+      </div>
+      <div id="real" hidden>
+        <div>
+          <div class="eyebrow">LOCAL SNAPSHOT</div>
+          <h1>Change review</h1>
+        </div>
+        <code id="revs"></code>
+      </div>
+      <div id="summary" role="status">
+        <div id="pill"></div>
+        <b id="headline"></b><span id="totals"></span>
+      </div>
+      <div class="split">
+        <section class="files">
+          <div class="sectionhead">
+            <h2>Files</h2>
+            <div id="filters" aria-label="Filter files"></div>
+          </div>
+          <div id="list"></div>
+        </section>
+        <section class="inspector">
+          <div id="info">
+            <div class="eyebrow">SELECTED FILE</div>
+            <h2 id="filename"></h2>
+          </div>
+          <div class="flow" id="flow" aria-label="File review path"></div>
+          <div class="reason">
+            <b id="reason"></b>
+            <p id="advice"></p>
+          </div>
+          <details id="scope">
+            <summary id="allowTitle"></summary>
+            <ul id="allowed"></ul>
+          </details>
+        </section>
+      </div>
+      <footer>
+        <span id="foot"></span
+        ><a
+          href="https://github.com/NnopponS/PatchKnot#readme"
+          target="_blank"
+          rel="noopener noreferrer"
+          >CLI guide ↗</a
+        >
+      </footer>
+    </main>
+    <script id="data" type="application/json">
+      <!--DATA-->
+    </script>
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>

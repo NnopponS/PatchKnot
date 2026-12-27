@@ -1,0 +1,8 @@
+{
+  "label": "Export CSV",
+  "hint": "Make it easy to see",
+  "style": "banner",
+  "encoder": "duplicate",
+  "action": "future_implement",
+  "data": "keep"
+}

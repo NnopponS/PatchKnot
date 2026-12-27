@@ -1,0 +1,156 @@
+import { execFileSync } from 'node:child_process'
+import { readFileSync, writeFileSync, mkdirSync, renameSync, unlinkSync } from 'node:fs'
+import { randomUUID } from 'node:crypto'
+import { resolve, join } from 'node:path'
+
+export function validatePaths(allowed) {
+  if (
+    !Array.isArray(allowed) ||
+    !allowed.length ||
+    allowed.some(
+      (path) =>
+        typeof path !== 'string' ||
+        !path ||
+        /^[A-Za-z]:/.test(path) ||
+        path.includes('\\') ||
+        path.includes('\0') ||
+        path.split('/').some((part) => ['', '.', '..', '.git'].includes(part)),
+    )
+  )
+    throw Error(
+      'Provide exact repository-relative paths, such as src/menu.ts. Use forward slashes.',
+    )
+  return [...new Set(allowed)].sort()
+}
+
+function repository(cwd) {
+  const git = (...args) => {
+    let data
+    try {
+      data = execFileSync('git', ['-C', resolve(cwd), ...args], {
+        maxBuffer: 32 * 1024 * 1024,
+        stdio: ['ignore', 'pipe', 'pipe'],
+        env: { ...process.env, GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' },
+      })
+    } catch (err) {
+      if (err.code === 'ENOENT') throw Error('Git is required. Install Git and try again.')
+      if (err.code === 'ENOBUFS') throw Error('Git output exceeds 32 MiB. Review a smaller change.')
+      throw Error(err.stderr?.toString().trim() || 'Git failed.')
+    }
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(data)
+  }
+  if (
+    git('rev-parse', '--is-inside-work-tree').trim() !== 'true' ||
+    git('rev-parse', '--show-prefix').replace(/\r?\n$/, '') !== ''
+  )
+    throw Error('Run PatchKnot at the root of a Git working tree.')
+  const commit = (ref) => {
+    if (typeof ref !== 'string' || !ref || ref.startsWith('-') || ref.includes('\0'))
+      throw Error('Invalid base revision.')
+    try {
+      return git('rev-parse', '--verify', '--end-of-options', ref + '^{commit}').trim()
+    } catch {
+      throw Error(
+        'Cannot resolve the base commit. Use an existing revision in a repository with at least one commit.',
+      )
+    }
+  }
+  const dir = join(git('rev-parse', '--absolute-git-dir').replace(/\r?\n$/, ''), 'patchknot')
+  return { git, commit, dir }
+}
+
+function records(output) {
+  if (!output) return []
+  if (!output.endsWith('\0')) throw Error('Incomplete Git output.')
+  return output.slice(0, -1).split('\0')
+}
+
+function collect(repo, allowed, baseRef) {
+  const { git, commit } = repo
+  const head = commit('HEAD')
+  const base = baseRef ? commit(baseRef) : head
+  const changes = new Map()
+  function add(path, layer) {
+    if (!changes.has(path)) changes.set(path, [])
+    changes.get(path).push(layer)
+  }
+  const options = [
+    '--no-ext-diff',
+    '--no-textconv',
+    '--no-renames',
+    '--name-only',
+    '-z',
+    '--ignore-submodules=none',
+  ]
+  function diff(layer, ...args) {
+    for (const path of records(git('diff', ...options, ...args, '--'))) add(path, layer)
+  }
+  if (base !== head) diff('committed', base, head)
+  diff('staged', '--cached', head)
+  diff('unstaged')
+  for (const path of records(git('ls-files', '--others', '--exclude-standard', '-z')))
+    add(path, 'untracked')
+  const conflicts = new Set(records(git('diff', '--name-only', '-z', '--diff-filter=U', '--')))
+  for (const path of conflicts) add(path, 'conflict')
+  if (commit('HEAD') !== head) throw Error('HEAD changed during review. Run the check again.')
+  const approved = new Set(allowed)
+  const changed = [...changes.keys()].sort()
+  const files = changed.map((path) => ({
+    path,
+    layers: changes.get(path),
+    allowed: approved.has(path),
+    conflict: conflicts.has(path),
+  }))
+  const blocked = files.filter((file) => !file.allowed || file.conflict).map((file) => file.path)
+  return { base, head, allowed, changed, blocked, files, pass: blocked.length === 0 }
+}
+
+export function reviewScope(allowed, cwd = process.cwd(), base) {
+  return collect(repository(cwd), validatePaths(allowed), base)
+}
+
+export function saveScope(paths, { cwd = process.cwd(), replace = false } = {}) {
+  const allowed = validatePaths(paths)
+  const repo = repository(cwd)
+  const report = collect(repo, allowed)
+  if (report.changed.length)
+    throw Error(
+      'Start from a clean working tree. For existing edits use patchknot check --allow <file>.',
+    )
+  const scope = { version: 1, base: report.head, allowed }
+  mkdirSync(repo.dir, { recursive: true, mode: 0o700 })
+  const target = join(repo.dir, 'scope.json')
+  const tmp = replace ? join(repo.dir, randomUUID() + '.tmp') : target
+  try {
+    writeFileSync(tmp, JSON.stringify(scope, null, 2) + '\n', { flag: 'wx', mode: 0o600 })
+    if (replace) renameSync(tmp, target)
+  } catch (error) {
+    if (replace && error.code !== 'EEXIST')
+      try {
+        unlinkSync(tmp)
+      } catch {}
+    if (error.code === 'EEXIST')
+      throw Error('A saved scope already exists. Use init --replace to start a new task.')
+    throw error
+  }
+  return scope
+}
+
+export function readScope(cwd = process.cwd()) {
+  const repo = repository(cwd)
+  let saved
+  try {
+    saved = JSON.parse(readFileSync(join(repo.dir, 'scope.json'), 'utf8'))
+  } catch (err) {
+    if (err.code === 'ENOENT')
+      throw Error('No saved scope. Run patchknot init <files> first or supply --allow <file>.')
+    throw err
+  }
+  if (
+    saved?.version !== 1 ||
+    typeof saved.base !== 'string' ||
+    !/^([a-f0-9]{40}|[a-f0-9]{64})$/.test(saved.base)
+  )
+    throw Error('Invalid saved scope.')
+  return collect(repo, validatePaths(saved.allowed), saved.base)
+}
