@@ -1,0 +1,593 @@
+#mapTabs.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+#featurePane {
+  --panel-height: clamp(540px, 69vh, 680px);
+  display: grid;
+  grid-template-columns: minmax(268px, 1fr) minmax(0, 1.84fr) minmax(270px, 1.04fr);
+  gap: 18px;
+  align-items: start;
+}
+#featurePane .sectionhead {
+  padding: 12px 18px;
+  min-height: 65px;
+  gap: 5px;
+}
+#featurePicker {
+  display: none;
+}
+#featureShelf,
+#flowCard {
+  height: var(--panel-height);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#issueFilter {
+  background: var(--fill);
+  color: var(--secondary);
+  padding: 7px 10px;
+  min-height: 34px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#issueFilter[aria-pressed='true'],
+#issueFilter:hover {
+  background: var(--rose);
+  color: var(--bad);
+}
+#featureShelf .search {
+  margin: 0 15px;
+  gap: 6px;
+  padding: 0 10px;
+}
+#featureFilters {
+  margin: 12px 15px;
+  border-radius: 12px;
+}
+#featureFilters.off:before {
+  opacity: 0;
+}
+#featureFilters button {
+  padding: 0 6px;
+  font-size: 13px;
+  min-height: 31px;
+}
+#featureHits {
+  padding: 6px 10px;
+  overflow: auto;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--line);
+  flex: 1;
+  min-height: 0;
+}
+#featureHits:has(> p) {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+}
+.featureResult,
+.callStep,
+.relation {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 9px;
+}
+.featureResult > span,
+.callStep > span:first-of-type,
+.relation > span {
+  flex: 1;
+  min-width: 0;
+}
+.featureResult small,
+.callStep small,
+.relation small {
+  font-size: 12px;
+  font-weight: 440;
+  margin-top: 2px;
+}
+.featureResult {
+  margin-bottom: 2px;
+}
+.featureResult > .glyph,
+.relation > .glyph:last-child {
+  color: var(--dim);
+}
+.featureResult:hover,
+.relation:hover {
+  background: var(--fill);
+}
+.featureResult[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.featureResult[aria-pressed='true'] > .glyph {
+  color: var(--accent);
+}
+.featureGlyph {
+  background: color-mix(in srgb, var(--iris) 12%, var(--card));
+  color: var(--iris);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex: none;
+}
+.featureGlyph.action {
+  color: var(--accent);
+  background: var(--tint);
+}
+.featureGlyph.issue {
+  color: var(--bad);
+  background: var(--rose);
+}
+.featureResult[aria-pressed='true'] .featureGlyph {
+  background: var(--card);
+}
+#featureMore {
+  width: 100%;
+}
+.featureSummary {
+  min-height: 49px;
+  justify-content: space-between;
+  color: var(--dim);
+  padding: 4px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  gap: 6px;
+}
+.featureSummary button {
+  color: var(--secondary);
+  gap: 6px;
+  font-size: 13px;
+}
+.featureSummary button:hover {
+  color: var(--accent);
+}
+#playFlow {
+  padding: 0 13px;
+  min-height: 34px;
+}
+#flowCard.playing #playFlow {
+  background: var(--accent);
+  color: var(--card);
+}
+#treeWindow {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--line);
+  background-color: color-mix(in srgb, var(--fill) 61%, var(--card));
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--dim) 22%, transparent) 0.9px, transparent 1px),
+    radial-gradient(
+      ellipse at 50% 25%,
+      color-mix(in srgb, var(--blue) 6%, transparent),
+      transparent 80%
+    );
+  background-size:
+    18px 18px,
+    100% 100%;
+  container-type: inline-size;
+}
+#callTree {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 19px clamp(16px, 5cqw, 38px);
+  --indent: clamp(14px, 6.3cqw, 39px);
+}
+#branchWires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: color-mix(in srgb, var(--dim) 60%, var(--track));
+}
+#branchWires path {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+#branchWires circle {
+  fill: currentColor;
+}
+#branchWires .onPath {
+  color: var(--accent);
+}
+#branchWires .onPath path {
+  stroke-width: 2;
+}
+#branchWires .spark {
+  stroke-width: 3;
+  stroke-dasharray: 20 100;
+  opacity: 0;
+  stroke-dashoffset: 20;
+}
+#branchWires .onPath .spark {
+  color: var(--iris);
+  animation: drift 1.2s ease-in-out;
+}
+.playing #branchWires .onPath .spark {
+  animation-iteration-count: infinite;
+}
+.callStep {
+  width: min(314px, calc(100% - var(--level) * var(--indent)));
+  margin-left: calc(var(--level) * var(--indent));
+  background: var(--card);
+  position: relative;
+  min-height: 61px;
+  flex: none;
+  padding: 9px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--edge);
+  box-shadow:
+    0 4px 10px -3px #1029580c,
+    inset 0 1px #ffffff12;
+  transition:
+    background-color 0.25s,
+    border-color 0.22s,
+    box-shadow 0.25s,
+    transform 0.28s var(--ease);
+}
+.callStep b {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.callStep.onPath {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+.callStep:hover {
+  border-color: var(--accent);
+  transform: translateX(3px);
+}
+.callStep[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 0 5px color-mix(in srgb, var(--blue) 12%, transparent),
+    0 12px 24px -12px #2263c952;
+}
+.callStep[aria-pressed='true'] .action {
+  background: var(--blue);
+  color: white;
+}
+.stepType {
+  font-size: 11px;
+  font-weight: 590;
+  padding: 4px 8px;
+  border-radius: 7px;
+}
+.stepType:not(.negative) {
+  color: var(--secondary);
+  background: var(--fill);
+}
+.noTree {
+  display: grid;
+  gap: 12px;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  width: 100%;
+  color: var(--dim);
+}
+#stepCard {
+  max-height: var(--panel-height);
+  overflow: auto;
+  scrollbar-width: thin;
+  scroll-margin: 85px;
+}
+#stepCard .sectionhead,
+#stepBody {
+  border-bottom: 1px solid var(--line);
+}
+#stepCard .sectionhead {
+  padding-right: 10px;
+}
+#stepBody,
+#related {
+  padding: 18px 19px;
+}
+#stepBadges {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#stepBadges .tag {
+  font-size: 12px;
+}
+#stepBadges .quiet {
+  color: var(--secondary);
+  background: var(--fill);
+}
+#stepName {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+  margin: 10px 0 3px;
+}
+#stepLocation {
+  font-size: 12px;
+  display: block;
+  color: var(--secondary);
+}
+#stepEvidence small {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.finding {
+  margin-top: 13px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--rose);
+}
+.finding b {
+  color: var(--bad);
+  font-size: 13px;
+  gap: 6px;
+}
+.finding p {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.finding code {
+  font-size: 12px;
+}
+#stepBody > button {
+  width: 100%;
+  font-size: 13px;
+}
+#stepMap {
+  margin-top: 18px;
+}
+#stepDraft {
+  margin-top: 8px;
+  background: var(--tint);
+  color: var(--accent);
+}
+#stepDraft:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+#callers summary {
+  margin-top: 12px;
+  color: var(--secondary);
+  font-size: 13px;
+  font-weight: 570;
+}
+#treeWindow:has(#nameReview:not([hidden])) #callTree {
+  min-height: auto;
+}
+#nameReview {
+  margin: 0 clamp(16px, 5cqw, 38px) 20px;
+  scroll-margin: 82px;
+}
+#nameReview h3 {
+  font-size: 14px;
+  gap: 7px;
+  color: var(--secondary);
+  margin-bottom: 10px;
+}
+.definition {
+  border-radius: 14px;
+  margin-top: 9px;
+  padding: 12px 14px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.definitionTitle {
+  gap: 9px;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.definitionTitle .featureGlyph {
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+}
+.definitionTitle b {
+  flex: 1;
+}
+.definitionTitle small {
+  max-width: 48%;
+  overflow-wrap: anywhere;
+}
+.definition small {
+  font-size: 12px;
+}
+.callerLine {
+  width: 100%;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--accent);
+  gap: 7px;
+  font-size: 13px;
+}
+.callerLine span {
+  flex: 1;
+  text-align: left;
+}
+.callerLine small {
+  max-width: 45%;
+}
+#reviewName {
+  margin-top: 10px;
+  background: var(--blue);
+  color: white;
+}
+#nameReview .relation {
+  margin-top: 12px;
+  background: var(--tint);
+  color: var(--accent);
+  padding-inline: 15px;
+}
+#nameReview .relation:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+#related h2 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+#testList .relation .glyph:first-child {
+  color: var(--iris);
+}
+#testList .relation {
+  font-size: 13px;
+  gap: 6px;
+  padding-left: 0;
+}
+@container (max-width:390px) {
+  .callStep {
+    padding: 10px;
+    gap: 9px;
+  }
+  .stepType:not(.negative) {
+    display: none;
+  }
+}
+@container (max-width:310px) {
+  .stepType {
+    display: none;
+  }
+  .callStep b {
+    font-size: 14px;
+  }
+}
+@media (max-width: 1100px) {
+  #featurePane {
+    gap: 12px;
+    grid-template-columns: 264px minmax(0, 1fr) 250px;
+  }
+  #featurePane .sectionhead {
+    padding-inline: 14px;
+  }
+  #featurePane .sectionhead h2 {
+    font-size: 16px;
+  }
+  #featurePane .featureSummary {
+    padding-inline: 14px;
+  }
+  #stepBody,
+  #related {
+    padding: 16px;
+  }
+  #mapTabs.three button {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 960px) {
+  #featurePane {
+    grid-template-columns: 273px minmax(0, 1fr);
+    --panel-height: 535px;
+  }
+  #stepCard {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    max-height: none;
+  }
+  #stepCard .sectionhead {
+    grid-column: 1/-1;
+  }
+  #stepBody {
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+  #mapTabs.three .glyph {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  #featurePane {
+    grid-template-columns: minmax(0, 1fr);
+    --panel-height: 510px;
+  }
+  #featurePicker {
+    display: flex;
+    justify-content: space-between;
+    min-height: 44px;
+    gap: 10px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  #featurePicker span:first-of-type {
+    flex: 1;
+    text-align: left;
+  }
+  #featureQuery {
+    font-size: 16px;
+  }
+  #featureHits {
+    min-height: 130px;
+  }
+  #featureShelf {
+    height: clamp(360px, 62dvh, 495px);
+  }
+  #featurePane:not(.picking) #featureShelf,
+  #featurePane.picking :is(#flowCard, #stepCard) {
+    display: none;
+  }
+  #featureFilters button {
+    min-height: 38px;
+  }
+  #flowCard {
+    height: auto;
+  }
+  #treeWindow {
+    flex: auto;
+    max-height: 500px;
+    min-height: 145px;
+  }
+  #stepCard {
+    display: block;
+  }
+  #stepBody {
+    border-bottom: 1px solid var(--line);
+    border-right: 0;
+  }
+  #featurePane .sectionhead {
+    min-height: 57px;
+    padding-block: 8px;
+  }
+  #featurePane .featureSummary {
+    min-height: 40px;
+    padding-block: 0;
+  }
+  #callTree {
+    padding-block: 21px;
+    gap: 16px;
+  }
+  #mapTabs.three button {
+    padding: 0 5px;
+  }
+}
+@media (max-width: 535px) {
+  #mapBar .mapTools:has(.three) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #mapTabs.three button {
+    font-size: 13px;
+  }
+  #mapTabs.three ~ #scopeEdit {
+    font-size: 0;
+    gap: 0;
+    padding: 0;
+    width: 44px;
+  }
+  #mapTabs.three ~ #scopeEdit svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+}

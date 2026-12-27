@@ -24,12 +24,13 @@ export function validatePaths(allowed) {
 }
 
 function repository(cwd) {
-  const raw = (...args) => {
+  const execute = (args, input) => {
     let data
     try {
       data = execFileSync('git', ['-C', resolve(cwd), ...args], {
         maxBuffer: 32 * 1024 * 1024,
-        stdio: ['ignore', 'pipe', 'pipe'],
+        input,
+        stdio: ['pipe', 'pipe', 'pipe'],
         env: { ...process.env, GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' },
       })
     } catch (err) {
@@ -39,6 +40,7 @@ function repository(cwd) {
     }
     return data
   }
+  const raw = (...args) => execute(args)
   const git = (...args) =>
     new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw(...args))
   if (
@@ -58,7 +60,7 @@ function repository(cwd) {
     }
   }
   const dir = join(git('rev-parse', '--absolute-git-dir').replace(/\r?\n$/, ''), 'patchknot')
-  return { paths: (...args) => records(raw(...args)), commit, dir }
+  return { paths: (...args) => records(raw(...args)), commit, dir, execute }
 }
 
 const bytePrefix = '/!bytes/'
@@ -195,4 +197,44 @@ export function workingPaths(cwd, head) {
   const files = repo.paths('ls-files', '--cached', '--others', '--exclude-standard', '-z')
   if (repo.commit('HEAD') !== head) throw Error('HEAD changed during mapping. Run the map again.')
   return new Set(files)
+}
+
+// Use object IDs, never filenames, as input to Git's batch protocol.
+export function baseSources(cwd, report) {
+  const changed = new Set(report.changed.filter((path) => /\.[cm]?[jt]sx?$/i.test(path)))
+  const result = new Map()
+  if (!changed.size) return result
+  const repo = repository(cwd)
+  const base = repo.commit(report.base)
+  const entries = repo.paths('ls-tree', '-rlz', base, '--')
+  const files = []
+  let remaining = 8 * 1024 * 1024
+  for (const entry of entries) {
+    const tab = entry.indexOf('\t')
+    const name = entry.slice(tab + 1)
+    if (!changed.has(name)) continue
+    const [mode, type, id, size] = entry.slice(0, tab).split(/\s+/)
+    if (type !== 'blob' || !mode.startsWith('100')) continue
+    if (files.length >= 256 || size > 1024 * 1024 || size > remaining) {
+      result.set(name, null)
+      continue
+    }
+    remaining -= Number(size)
+    files.push({ name, id, size: Number(size) })
+  }
+  if (!files.length) return result
+  const output = repo.execute(['cat-file', '--batch'], files.map((f) => f.id + '\n').join(''))
+  let pos = 0
+  for (const { id, size, name } of files) {
+    const end = output.indexOf(10, pos)
+    if (
+      end < 0 ||
+      output.toString('ascii', pos, end) !== id + ' blob ' + size ||
+      output[end + size + 1] !== 10
+    )
+      throw Error('Incomplete Git baseline. Run the feature scan again.')
+    result.set(name, output.subarray(end + 1, end + 1 + size))
+    pos = end + size + 2
+  }
+  return result
 }

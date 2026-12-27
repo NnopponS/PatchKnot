@@ -22,7 +22,7 @@ python -m playwright install chromium
 python tests/browser.py
 ```
 
-Set `CHROMIUM_PATH` to use a system Chromium executable. CI runs the tour and CSV walkthrough at seven viewport sizes, including a reduced-motion check. It also checks the repository map at four sizes, a visual scope round trip in a real Git repository, a 1,201-file fixture and downloaded JSON and CSV data.
+Set `CHROMIUM_PATH` to use a system Chromium executable. CI runs the tour and CSV walkthrough at seven viewport sizes, including a reduced-motion check. It also checks the repository map and Feature Finder at four sizes, a visual scope round trip in a real Git repository, a 1,201-file fixture and downloaded JSON and CSV data.
 
 | Area | Source |
 | --- | --- |
@@ -33,6 +33,8 @@ Set `CHROMIUM_PATH` to use a system Chromium executable. CI runs the tour and CS
 | Git walkthrough and report | `src/report.mjs` and `src/review.*` |
 | Shared icons, controls, themes and motion | `src/shared.js` and `src/shared.css` |
 | Repository scanner and map | `src/graph.mjs`, `src/map.*` and the recorded example in `examples/checkout.json` |
+| Feature extraction and naming checks | `src/feature-index.mjs`, `src/cleanup.mjs` and `src/scope.mjs` |
+| Feature search, call trees and dashboard | `src/find.mjs`, `src/features.*` and `examples/checkout-source.json` |
 | CSV experiment | `src/core.mjs`, `src/index.html`, `src/style.css`, `src/ui.js` |
 
 ## Before opening a pull request

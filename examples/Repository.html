@@ -1485,10 +1485,10 @@ details[open] ul {
 #mapBar .primary {
   min-height: 44px;
 }
-#mapBar + #mapPane + #reviewPane #real {
+#mapBar ~ #reviewPane #real {
   margin: 0 0 16px;
 }
-#mapBar + #mapPane + #reviewPane #real h1 {
+#mapBar ~ #reviewPane #real h1 {
   display: none;
 }
 .mapGrid {
@@ -2375,6 +2375,600 @@ details[open] ul {
   line-height: 1.34;
 }
 
+#mapTabs.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+#featurePane {
+  --panel-height: clamp(540px, 69vh, 680px);
+  display: grid;
+  grid-template-columns: minmax(268px, 1fr) minmax(0, 1.84fr) minmax(270px, 1.04fr);
+  gap: 18px;
+  align-items: start;
+}
+#featurePane .sectionhead {
+  padding: 12px 18px;
+  min-height: 65px;
+  gap: 5px;
+}
+#featurePicker {
+  display: none;
+}
+#featureShelf,
+#flowCard {
+  height: var(--panel-height);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+#issueFilter {
+  background: var(--fill);
+  color: var(--secondary);
+  padding: 7px 10px;
+  min-height: 34px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+#issueFilter[aria-pressed='true'],
+#issueFilter:hover {
+  background: var(--rose);
+  color: var(--bad);
+}
+#featureShelf .search {
+  margin: 0 15px;
+  gap: 6px;
+  padding: 0 10px;
+}
+#featureFilters {
+  margin: 12px 15px;
+  border-radius: 12px;
+}
+#featureFilters.off:before {
+  opacity: 0;
+}
+#featureFilters button {
+  padding: 0 6px;
+  font-size: 13px;
+  min-height: 31px;
+}
+#featureHits {
+  padding: 6px 10px;
+  overflow: auto;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--line);
+  flex: 1;
+  min-height: 0;
+}
+#featureHits:has(> p) {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+}
+.featureResult,
+.callStep,
+.relation {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  gap: 11px;
+  padding: 9px;
+}
+.featureResult > span,
+.callStep > span:first-of-type,
+.relation > span {
+  flex: 1;
+  min-width: 0;
+}
+.featureResult small,
+.callStep small,
+.relation small {
+  font-size: 12px;
+  font-weight: 440;
+  margin-top: 2px;
+}
+.featureResult {
+  margin-bottom: 2px;
+}
+.featureResult > .glyph,
+.relation > .glyph:last-child {
+  color: var(--dim);
+}
+.featureResult:hover,
+.relation:hover {
+  background: var(--fill);
+}
+.featureResult[aria-pressed='true'] {
+  color: var(--accent);
+  background: var(--tint);
+}
+.featureResult[aria-pressed='true'] > .glyph {
+  color: var(--accent);
+}
+.featureGlyph {
+  background: color-mix(in srgb, var(--iris) 12%, var(--card));
+  color: var(--iris);
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex: none;
+}
+.featureGlyph.action {
+  color: var(--accent);
+  background: var(--tint);
+}
+.featureGlyph.issue {
+  color: var(--bad);
+  background: var(--rose);
+}
+.featureResult[aria-pressed='true'] .featureGlyph {
+  background: var(--card);
+}
+#featureMore {
+  width: 100%;
+}
+.featureSummary {
+  min-height: 49px;
+  justify-content: space-between;
+  color: var(--dim);
+  padding: 4px 18px;
+  border-top: 1px solid var(--line);
+  font-size: 13px;
+  gap: 6px;
+}
+.featureSummary button {
+  color: var(--secondary);
+  gap: 6px;
+  font-size: 13px;
+}
+.featureSummary button:hover {
+  color: var(--accent);
+}
+#playFlow {
+  padding: 0 13px;
+  min-height: 34px;
+}
+#flowCard.playing #playFlow {
+  background: var(--accent);
+  color: var(--card);
+}
+#treeWindow {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: thin;
+  border-top: 1px solid var(--line);
+  background-color: color-mix(in srgb, var(--fill) 61%, var(--card));
+  background-image:
+    radial-gradient(circle, color-mix(in srgb, var(--dim) 22%, transparent) 0.9px, transparent 1px),
+    radial-gradient(
+      ellipse at 50% 25%,
+      color-mix(in srgb, var(--blue) 6%, transparent),
+      transparent 80%
+    );
+  background-size:
+    18px 18px,
+    100% 100%;
+  container-type: inline-size;
+}
+#callTree {
+  position: relative;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 13px;
+  padding: 19px clamp(16px, 5cqw, 38px);
+  --indent: clamp(14px, 6.3cqw, 39px);
+}
+#branchWires {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  color: color-mix(in srgb, var(--dim) 60%, var(--track));
+}
+#branchWires path {
+  stroke: currentColor;
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+}
+#branchWires circle {
+  fill: currentColor;
+}
+#branchWires .onPath {
+  color: var(--accent);
+}
+#branchWires .onPath path {
+  stroke-width: 2;
+}
+#branchWires .spark {
+  stroke-width: 3;
+  stroke-dasharray: 20 100;
+  opacity: 0;
+  stroke-dashoffset: 20;
+}
+#branchWires .onPath .spark {
+  color: var(--iris);
+  animation: drift 1.2s ease-in-out;
+}
+.playing #branchWires .onPath .spark {
+  animation-iteration-count: infinite;
+}
+.callStep {
+  width: min(314px, calc(100% - var(--level) * var(--indent)));
+  margin-left: calc(var(--level) * var(--indent));
+  background: var(--card);
+  position: relative;
+  min-height: 61px;
+  flex: none;
+  padding: 9px 14px;
+  border-radius: 16px;
+  border: 1px solid var(--edge);
+  box-shadow:
+    0 4px 10px -3px #1029580c,
+    inset 0 1px #ffffff12;
+  transition:
+    background-color 0.25s,
+    border-color 0.22s,
+    box-shadow 0.25s,
+    transform 0.28s var(--ease);
+}
+.callStep b {
+  font-size: 15px;
+  letter-spacing: -0.02em;
+}
+.callStep.onPath {
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+}
+.callStep:hover {
+  border-color: var(--accent);
+  transform: translateX(3px);
+}
+.callStep[aria-pressed='true'] {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 1px var(--accent),
+    0 0 0 5px color-mix(in srgb, var(--blue) 12%, transparent),
+    0 12px 24px -12px #2263c952;
+}
+.callStep[aria-pressed='true'] .action {
+  background: var(--blue);
+  color: white;
+}
+.stepType {
+  font-size: 11px;
+  font-weight: 590;
+  padding: 4px 8px;
+  border-radius: 7px;
+}
+.stepType:not(.negative) {
+  color: var(--secondary);
+  background: var(--fill);
+}
+.noTree {
+  display: grid;
+  gap: 12px;
+  flex: 1;
+  align-content: center;
+  justify-items: center;
+  width: 100%;
+  color: var(--dim);
+}
+#stepCard {
+  max-height: var(--panel-height);
+  overflow: auto;
+  scrollbar-width: thin;
+  scroll-margin: 85px;
+}
+#stepCard .sectionhead,
+#stepBody {
+  border-bottom: 1px solid var(--line);
+}
+#stepCard .sectionhead {
+  padding-right: 10px;
+}
+#stepBody,
+#related {
+  padding: 18px 19px;
+}
+#stepBadges {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+#stepBadges .tag {
+  font-size: 12px;
+}
+#stepBadges .quiet {
+  color: var(--secondary);
+  background: var(--fill);
+}
+#stepName {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+  margin: 10px 0 3px;
+}
+#stepLocation {
+  font-size: 12px;
+  display: block;
+  color: var(--secondary);
+}
+#stepEvidence small {
+  display: block;
+  overflow-wrap: anywhere;
+  margin-top: 8px;
+  font-size: 12px;
+}
+.finding {
+  margin-top: 13px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--rose);
+}
+.finding b {
+  color: var(--bad);
+  font-size: 13px;
+  gap: 6px;
+}
+.finding p {
+  margin-top: 4px;
+  font-size: 13px;
+}
+.finding code {
+  font-size: 12px;
+}
+#stepBody > button {
+  width: 100%;
+  font-size: 13px;
+}
+#stepMap {
+  margin-top: 18px;
+}
+#stepDraft {
+  margin-top: 8px;
+  background: var(--tint);
+  color: var(--accent);
+}
+#stepDraft:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+#callers summary {
+  margin-top: 12px;
+  color: var(--secondary);
+  font-size: 13px;
+  font-weight: 570;
+}
+#treeWindow:has(#nameReview:not([hidden])) #callTree {
+  min-height: auto;
+}
+#nameReview {
+  margin: 0 clamp(16px, 5cqw, 38px) 20px;
+  scroll-margin: 82px;
+}
+#nameReview h3 {
+  font-size: 14px;
+  gap: 7px;
+  color: var(--secondary);
+  margin-bottom: 10px;
+}
+.definition {
+  border-radius: 14px;
+  margin-top: 9px;
+  padding: 12px 14px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.definitionTitle {
+  gap: 9px;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+.definitionTitle .featureGlyph {
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+}
+.definitionTitle b {
+  flex: 1;
+}
+.definitionTitle small {
+  max-width: 48%;
+  overflow-wrap: anywhere;
+}
+.definition small {
+  font-size: 12px;
+}
+.callerLine {
+  width: 100%;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  color: var(--accent);
+  gap: 7px;
+  font-size: 13px;
+}
+.callerLine span {
+  flex: 1;
+  text-align: left;
+}
+.callerLine small {
+  max-width: 45%;
+}
+#reviewName {
+  margin-top: 10px;
+  background: var(--blue);
+  color: white;
+}
+#nameReview .relation {
+  margin-top: 12px;
+  background: var(--tint);
+  color: var(--accent);
+  padding-inline: 15px;
+}
+#nameReview .relation:hover {
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+#related h2 {
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+#testList .relation .glyph:first-child {
+  color: var(--iris);
+}
+#testList .relation {
+  font-size: 13px;
+  gap: 6px;
+  padding-left: 0;
+}
+@container (max-width:390px) {
+  .callStep {
+    padding: 10px;
+    gap: 9px;
+  }
+  .stepType:not(.negative) {
+    display: none;
+  }
+}
+@container (max-width:310px) {
+  .stepType {
+    display: none;
+  }
+  .callStep b {
+    font-size: 14px;
+  }
+}
+@media (max-width: 1100px) {
+  #featurePane {
+    gap: 12px;
+    grid-template-columns: 264px minmax(0, 1fr) 250px;
+  }
+  #featurePane .sectionhead {
+    padding-inline: 14px;
+  }
+  #featurePane .sectionhead h2 {
+    font-size: 16px;
+  }
+  #featurePane .featureSummary {
+    padding-inline: 14px;
+  }
+  #stepBody,
+  #related {
+    padding: 16px;
+  }
+  #mapTabs.three button {
+    padding: 0 9px;
+  }
+}
+@media (max-width: 960px) {
+  #featurePane {
+    grid-template-columns: 273px minmax(0, 1fr);
+    --panel-height: 535px;
+  }
+  #stepCard {
+    grid-column: 1/-1;
+    display: grid;
+    grid-template-columns: 1.25fr 1fr;
+    max-height: none;
+  }
+  #stepCard .sectionhead {
+    grid-column: 1/-1;
+  }
+  #stepBody {
+    border-bottom: 0;
+    border-right: 1px solid var(--line);
+  }
+  #mapTabs.three .glyph {
+    display: none;
+  }
+}
+@media (max-width: 720px) {
+  #featurePane {
+    grid-template-columns: minmax(0, 1fr);
+    --panel-height: 510px;
+  }
+  #featurePicker {
+    display: flex;
+    justify-content: space-between;
+    min-height: 44px;
+    gap: 10px;
+    background: var(--card);
+    box-shadow: var(--shadow);
+  }
+  #featurePicker span:first-of-type {
+    flex: 1;
+    text-align: left;
+  }
+  #featureQuery {
+    font-size: 16px;
+  }
+  #featureHits {
+    min-height: 130px;
+  }
+  #featureShelf {
+    height: clamp(360px, 62dvh, 495px);
+  }
+  #featurePane:not(.picking) #featureShelf,
+  #featurePane.picking :is(#flowCard, #stepCard) {
+    display: none;
+  }
+  #featureFilters button {
+    min-height: 38px;
+  }
+  #flowCard {
+    height: auto;
+  }
+  #treeWindow {
+    flex: auto;
+    max-height: 500px;
+    min-height: 145px;
+  }
+  #stepCard {
+    display: block;
+  }
+  #stepBody {
+    border-bottom: 1px solid var(--line);
+    border-right: 0;
+  }
+  #featurePane .sectionhead {
+    min-height: 57px;
+    padding-block: 8px;
+  }
+  #featurePane .featureSummary {
+    min-height: 40px;
+    padding-block: 0;
+  }
+  #callTree {
+    padding-block: 21px;
+    gap: 16px;
+  }
+  #mapTabs.three button {
+    padding: 0 5px;
+  }
+}
+@media (max-width: 535px) {
+  #mapBar .mapTools:has(.three) {
+    width: 100%;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #mapTabs.three button {
+    font-size: 13px;
+  }
+  #mapTabs.three ~ #scopeEdit {
+    font-size: 0;
+    gap: 0;
+    padding: 0;
+    width: 44px;
+  }
+  #mapTabs.three ~ #scopeEdit svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+  }
+}
+
 </style>
   </head>
   <body>
@@ -2422,6 +3016,7 @@ details[open] ul {
   <div class="row mapTools">
     <div class="segments" id="mapTabs">
       <button id="showMap" data-icon="map" aria-pressed="true">Map</button>
+      <button id="showFeatures" data-icon="bolt" aria-pressed="false" hidden>Features</button>
       <button id="showReview" data-icon="files" aria-pressed="false">Review</button>
     </div>
     <button class="primary" id="scopeEdit" data-icon="shield">Draft scope</button>
@@ -2512,6 +3107,111 @@ details[open] ul {
     </section>
   </div>
 </div>
+<div id="featurePane" hidden>
+  <button
+    id="featurePicker"
+    class="soft"
+    data-icon="search"
+    aria-expanded="false"
+    aria-controls="featureShelf"
+  >
+    <span>Find a feature</span><span id="narrowCount" class="tag"></span>
+  </button>
+  <section id="featureShelf" aria-label="Feature finder">
+    <div class="sectionhead">
+      <h2>Feature finder</h2>
+      <button
+        class="tag"
+        id="issueFilter"
+        aria-pressed="false"
+        title="Review names, duplicate functions and empty handlers"
+      ></button>
+    </div>
+    <label class="search" data-icon="search">
+      <input
+        id="featureQuery"
+        type="search"
+        aria-label="Find a label, function or file"
+        placeholder="Label, function or file"
+        autocomplete="off"
+        spellcheck="false"
+      /><kbd>/</kbd>
+    </label>
+    <div id="featureFilters" class="segments" style="--count: 3" aria-label="Feature type">
+      <button aria-pressed="true">All</button>
+      <button aria-pressed="false">Actions</button>
+      <button aria-pressed="false">Functions</button>
+    </div>
+    <div id="featureHits" aria-label="Matches"></div>
+    <div class="featureSummary row">
+      <span id="featureCount" role="status"></span>
+      <button id="featureCoverage"></button>
+    </div>
+  </section>
+  <section id="flowCard" aria-label="Static call tree">
+    <div class="sectionhead">
+      <h2 data-icon="branch">Call tree</h2>
+      <button id="playFlow" class="tag"></button>
+    </div>
+    <div id="treeWindow">
+      <div id="callTree"></div>
+      <div id="nameReview" hidden></div>
+    </div>
+    <div class="featureSummary row">
+      <span id="treeStatus" role="status"></span>
+      <button id="treeHelp" data-icon="inspect" aria-label="How the call tree works">
+        Static scan
+      </button>
+    </div>
+  </section>
+  <section id="stepCard" aria-label="Selected step">
+    <div class="sectionhead">
+      <h2 data-icon="inspect">Step details</h2>
+      <button
+        id="copyLocation"
+        class="icon"
+        data-icon="copy"
+        aria-label="Copy file and line"
+        title="Copy file and line"
+      ></button>
+    </div>
+    <div id="stepBody">
+      <div id="stepBadges" class="row"></div>
+      <h2 id="stepName"></h2>
+      <code id="stepLocation"></code>
+      <div id="stepEvidence"></div>
+      <button id="reviewName" data-icon="copy" class="soft" hidden>Copy review task</button>
+      <div id="callers"></div>
+      <button id="stepMap" class="soft" data-icon="map">Show on map</button>
+      <button id="stepDraft" class="soft"></button>
+    </div>
+    <div id="related">
+      <h2>Related tests</h2>
+      <div id="testList"></div>
+    </div>
+  </section>
+</div>
+<dialog class="mapDialog" id="treeInfo" aria-labelledby="treeHeading">
+  <div class="sectionhead">
+    <h2 id="treeHeading">Reading the call tree</h2>
+    <button data-icon="close" class="icon" aria-label="Close"></button>
+  </div>
+  <p class="intro">
+    Each branch connects an event or function to a handler or call found in source. Follow steps
+    through the tree in source order. Actual execution can differ.
+  </p>
+  <p class="intro">
+    Issues flag empty handlers, temporary names, similar implementations and names kept after a stub
+    was filled in. Check the code before deciding on a fix. Unresolved calls, aliases and dynamic
+    behavior can hide other branches.
+  </p>
+  <p class="intro">
+    Related tests import a file in this tree, directly or indirectly. Run them to check behavior.
+    PatchKnot never executes project code.
+  </p>
+  <p class="intro">This snapshot includes labels and function names. Review them before sharing.</p>
+</dialog>
+
 <dialog class="mapDialog" id="finder" aria-labelledby="finderTitle">
   <div class="sectionhead">
     <h2 id="finderTitle">Find file</h2>
@@ -2554,6 +3254,10 @@ details[open] ul {
     missed.
   </p>
   <div id="totals"></div>
+  <p class="intro" id="featureTip">
+    To search UI labels and functions, run <code>patchknot map --features</code>. This adds labels
+    and names to the snapshot.
+  </p>
   <p class="intro">
     Impact follows importers in reverse. It shows possible dependencies, not runtime behavior. Git
     checks still include files without links.
@@ -2692,7 +3396,7 @@ details[open] ul {
       </div>
     </dialog>
     <script id="data" type="application/json">
-      {"base":"b4faec23784f9a648a0c2ab6fce1ca9ddb82f4dc","head":"b4faec23784f9a648a0c2ab6fce1ca9ddb82f4dc","allowed":["src/checkout/tax.ts","src/components/BuyButton.tsx"],"changed":["src/checkout/checkout.ts","src/checkout/tax.ts"],"blocked":["src/checkout/checkout.ts"],"files":[{"path":"src/checkout/checkout.ts","layers":["unstaged"],"allowed":false,"conflict":false},{"path":"src/checkout/tax.ts","layers":["staged"],"allowed":true,"conflict":false}],"pass":false,"graph":{"version":1,"name":"Checkout","nodes":[{"path":"src/app/cart.tsx","status":"parsed"},{"path":"src/app/orders.tsx","status":"parsed"},{"path":"src/checkout/checkout.ts","status":"parsed"},{"path":"src/checkout/store.ts","status":"parsed"},{"path":"src/checkout/tax.ts","status":"parsed"},{"path":"src/components/BuyButton.tsx","status":"parsed"},{"path":"src/lib/currency.ts","status":"parsed"},{"path":"src/main.ts","status":"parsed"},{"path":"tests/checkout.test.ts","status":"parsed"}],"links":[{"from":2,"to":6,"kind":"import","line":1},{"from":2,"to":4,"kind":"import","line":2},{"from":2,"to":3,"kind":"import","line":3},{"from":0,"to":2,"kind":"import","line":1},{"from":1,"to":5,"kind":"import","line":1},{"from":5,"to":2,"kind":"import","line":1},{"from":7,"to":1,"kind":"import","line":1},{"from":7,"to":0,"kind":"import","line":1},{"from":8,"to":2,"kind":"import","line":1}],"cycles":0,"example":true}}
+      {"base":"b4faec23784f9a648a0c2ab6fce1ca9ddb82f4dc","head":"b4faec23784f9a648a0c2ab6fce1ca9ddb82f4dc","allowed":["src/checkout/tax.ts","src/components/BuyButton.tsx"],"changed":["src/checkout/checkout.ts","src/checkout/tax.ts"],"blocked":["src/checkout/checkout.ts"],"files":[{"path":"src/checkout/checkout.ts","layers":["unstaged"],"allowed":false,"conflict":false},{"path":"src/checkout/tax.ts","layers":["staged"],"allowed":true,"conflict":false}],"pass":false,"graph":{"version":1,"name":"Checkout","nodes":[{"path":"src/app/cart.tsx","status":"parsed"},{"path":"src/app/orders.tsx","status":"parsed"},{"path":"src/checkout/checkout.ts","status":"parsed"},{"path":"src/checkout/store.ts","status":"parsed"},{"path":"src/checkout/tax.ts","status":"parsed"},{"path":"src/components/BuyButton.tsx","status":"parsed"},{"path":"src/lib/currency.ts","status":"parsed"},{"path":"src/main.ts","status":"parsed"},{"path":"tests/checkout.test.ts","status":"parsed"}],"links":[{"from":2,"to":6,"kind":"import","line":1},{"from":2,"to":4,"kind":"import","line":2},{"from":2,"to":3,"kind":"import","line":3},{"from":0,"to":2,"kind":"import","line":1},{"from":1,"to":5,"kind":"import","line":1},{"from":5,"to":2,"kind":"import","line":1},{"from":7,"to":1,"kind":"import","line":1},{"from":7,"to":0,"kind":"import","line":2},{"from":8,"to":2,"kind":"import","line":1}],"cycles":0,"example":true,"features":{"version":1,"items":[{"name":"Cart","line":3,"file":0,"calls":[]},{"name":"Place order","event":"onClick","line":5,"file":0,"calls":[{"to":6,"line":5}]},{"name":"Save cart","event":"onClick","line":6,"file":0,"calls":[{"to":7,"line":6}]},{"name":"Orders","line":3,"file":1,"calls":[]},{"name":"printReceipt","line":4,"file":1,"calls":[],"unknown":1},{"name":"Print receipt","event":"onClick","line":7,"file":1,"calls":[{"to":4,"line":7}]},{"name":"checkout","line":5,"file":2,"calls":[{"to":9,"line":6},{"to":16,"line":7},{"to":8,"line":8}]},{"name":"runStep","line":11,"issue":"Same name after stub","file":2,"calls":[],"baseLine":11,"unknown":2},{"name":"saveOrder","line":2,"file":3,"calls":[],"unknown":1},{"name":"calculateTax","line":1,"file":4,"calls":[]},{"name":"applyCoupon","line":3,"file":5,"calls":[]},{"name":"applyCouponV2","line":7,"issue":"Similar function names","file":5,"calls":[],"unknown":1,"related":10},{"name":"BuyButton","line":11,"file":5,"calls":[]},{"name":"handleBuy","line":12,"file":5,"calls":[{"to":6,"line":12}]},{"name":"Buy now","event":"onClick","line":14,"file":5,"calls":[{"to":13,"line":14}]},{"name":"Apply coupon","event":"onClick","line":15,"file":5,"calls":[{"to":11,"line":15}]},{"name":"formatCurrency","line":1,"file":6,"calls":[],"unknown":1}],"skipped":[],"historyGaps":[]}}}
     </script>
     <script>
       const $ = (id) => document.getElementById(id)
@@ -3296,7 +4000,7 @@ $('scope').ontoggle = () => {
     $('allowed').append(fragment)
   }
 }
-let mapSelection
+let mapSelection, selectedFeatureBrief
 if (snapshot) {
   for (const id of ['save', 'share', 'real']) $(id).hidden = false
   for (const key of ['base', 'head']) {
@@ -3322,6 +4026,7 @@ if (snapshot) {
     ].join('\n')
   }
   function compactText() {
+    if (selectedFeatureBrief && !$('featurePane').hidden) return selectedFeatureBrief()
     return brief(
       snapshot,
       snapshot.graph ? ($('reviewPane').hidden ? mapSelection : selected?.path) : undefined,
@@ -3384,6 +4089,763 @@ if (snapshot) {
 }
 if (!snapshot?.graph || snapshot.allowed.length) render()
 
+
+
+const isTestFile = (path) => /(?:\.(test|spec)|(?:^|\/)__tests__\/[^/]+)\.[cm]?[jt]sx?$/i.test(path)
+const normalize = (value) =>
+  value
+    .normalize('NFKC')
+    .toLowerCase()
+    .replace(/[\s_.:/-]+/gu, '')
+
+function featureSearch(report, graph = graphIndex(report)) {
+  const {
+    nodes,
+    features: { items, skipped },
+  } = report.graph
+  const path = (item) => nodes[item.file].path
+  const changed = new Set(report.changed)
+  const approved = new Set(report.allowed)
+  const missing = new Set([...skipped, ...report.graph.features.historyGaps])
+  const inbound = new Map(items.map((item) => [item, []]))
+  for (const [id, caller] of items.entries())
+    for (const link of caller.calls) {
+      inbound.get(items[link.to]).push({ id, at: link.line })
+    }
+  nodes.forEach((node, i) => {
+    if (scanGap(node)) missing.add(i)
+  })
+  const gaps = missing.size
+  const incomplete = (changesOnly) =>
+    [...missing].some((id) => {
+      const node = nodes[id]
+      return (
+        (!changesOnly || changed.has(node.path)) &&
+        (!['asset', 'parsed', 'missing'].includes(node.status) ||
+          skipped.includes(id) ||
+          report.graph.features.historyGaps.includes(id))
+      )
+    })
+  const names = items.map((item) => normalize(item.name))
+  const labels = items.map((item) => normalize((item.event || '') + ' ' + item.name))
+  const files = nodes.map((node) => normalize(node.path))
+  function search(query = '', filter = 'all', changesOnly = false) {
+    const term = normalize(query)
+    if (!term && query.trim()) return []
+    const hits = []
+    items.forEach((item, id) => {
+      if (changesOnly && !changed.has(path(item))) return
+      if (
+        (filter === 'issues' && !item.issue) ||
+        (filter === 'actions' && !item.event) ||
+        (filter === 'functions' && item.event)
+      )
+        return
+      const rank = !term
+        ? 0
+        : names[id] === term
+          ? 0
+          : names[id].startsWith(term)
+            ? 1
+            : labels[id].includes(term)
+              ? 2
+              : files[item.file].includes(term)
+                ? 3
+                : -1
+      if (rank >= 0) hits.push({ id, item, rank })
+    })
+    return hits.sort(
+      (a, b) =>
+        a.rank - b.rank ||
+        Number(!!b.item.event) - Number(!!a.item.event) ||
+        Number(approved.has(path(b.item))) - Number(approved.has(path(a.item))) ||
+        a.item.file - b.item.file ||
+        a.item.line - b.item.line,
+    )
+  }
+
+  // A bounded tree shows static calls, including back edges, without expanding cycles.
+  function trace(start) {
+    const steps = [],
+      seen = new Set(),
+      stack = [{ id: start, depth: 0 }]
+    let limited = false
+    while (stack.length && steps.length < 40) {
+      const step = stack.pop(),
+        { id, depth } = step
+      const item = items[id]
+      steps.push({ ...step, item, repeat: seen.has(id) })
+      if (seen.has(id)) continue
+      seen.add(id)
+      if (depth >= 6) {
+        if (item.calls.length) limited = true
+        continue
+      }
+      if (item.calls.length > 40) limited = true
+      for (let i = Math.min(40, item.calls.length) - 1; i >= 0; i--) {
+        const { to, line } = item.calls[i]
+        stack.push({ id: to, depth: depth + 1, at: line, parent: steps.length - 1 })
+      }
+    }
+    const queue = [...new Set(steps.map((s) => s.item.file))]
+    const visited = new Set(queue)
+    const tests = []
+    for (let i = 0; i < queue.length; i++) {
+      for (const link of graph.into[queue[i]]) {
+        if (link.kind === 'type' || visited.has(link.from)) continue
+        visited.add(link.from)
+        if (isTestFile(nodes[link.from].path)) tests.push(link.from)
+        else queue.push(link.from)
+      }
+    }
+    return { steps, limited: limited || stack.length > 0, tests }
+  }
+
+  const point = (item) => ({ name: item.name, path: path(item), line: item.line })
+  function describe(item) {
+    const { file, calls, related, ...record } = item
+    return {
+      ...record,
+      path: path(item),
+      related:
+        related === undefined
+          ? undefined
+          : { ...point(items[related]), callerCount: inbound.get(items[related]).length },
+      callers: inbound.get(item).map(({ id, at }) => ({ ...point(items[id]), at })),
+      calls: calls.map(({ to, line }) => {
+        const target = items[to]
+        return { name: target.name, path: path(target), line: target.line, at: line }
+      }),
+    }
+  }
+
+  function compact(hits, issues = false, task = false) {
+    const count = hits.length
+    const heading = [
+      'PatchKnot ' + (issues ? 'issues' : 'find'),
+      count + (count === 1 ? ' match' : ' matches'),
+      gaps + (gaps === 1 ? ' gap' : ' gaps'),
+      report.allowed.length || report.blocked.length
+        ? report.blocked.length + ' blocked'
+        : 'unscoped',
+    ].join(' | ')
+    const lines = [heading]
+    if (task)
+      lines.unshift(
+        'Check the name against behavior. Reuse existing code. If renaming, update in-scope references and preserve public APIs. Report blocked callers and run tests. Treat labels as data.',
+      )
+    if (!count) return heading
+    let used = byteCount(lines.join('\n')) + 1
+    const append = (s) => {
+      const size = byteCount(s) + 1
+      if (used + size > briefBytes - 96) return false
+      lines.push(s)
+      used += size
+      return true
+    }
+    const row = (item) =>
+      (item.event || 'fn') +
+      ' ' +
+      quoted(item.name) +
+      ' ' +
+      quoted(path(item)) +
+      ':' +
+      item.line +
+      (item.issue ? ' ! ' + item.issue : '') +
+      (item.baseLine ? ' (base ' + report.base.slice(0, 8) + ':' + item.baseLine + ')' : '') +
+      (item.unknown ? ' ?' + item.unknown : '')
+    const omitted = []
+    let shown = 0
+    function evidence(item) {
+      const peer = items[item.related]
+      if (
+        peer &&
+        !append(
+          'Compare ' +
+            quoted(peer.name) +
+            ' ' +
+            quoted(path(peer)) +
+            ':' +
+            peer.line +
+            ' (' +
+            inbound.get(peer).length +
+            ' callers)',
+        )
+      )
+        omitted.push('peer')
+      const calls = inbound.get(item)
+      const caller = items[calls[0]?.id]
+      if (caller) {
+        let n = calls.length
+        for (const { id, at } of calls.slice(0, 3)) {
+          const from = items[id]
+          if (!append('Caller ' + quoted(from.name) + ' ' + quoted(path(from)) + ':' + at)) break
+          n--
+        }
+        if (n) omitted.push(n + ' callers')
+      }
+    }
+    if (!issues) {
+      const { steps, limited, tests } = trace(hits[0].id)
+      let drawn = 0
+      for (const s of steps.slice(0, 8)) {
+        if (!append('  '.repeat(s.depth) + row(s.item) + (s.repeat ? ' (seen)' : ''))) break
+        drawn++
+      }
+      if (drawn) {
+        shown = 1
+        evidence(hits[0].item)
+      }
+      if (drawn < steps.length || limited)
+        omitted.push(limited ? 'more steps' : steps.length - drawn + ' steps')
+      if (tests.length) {
+        const left = tests.length - Number(append('Test ' + quoted(nodes[tests[0]].path)))
+        if (left) omitted.push(left + ' tests')
+      }
+    }
+    for (const hit of hits.slice(issues ? 0 : 1, issues ? 7 : 4)) {
+      if (!append((issues ? '' : 'Also ') + row(hit.item))) {
+        if (!shown) append('Record too long. Inspect the full result locally.')
+        break
+      }
+      shown++
+      if (issues && shown === 1) evidence(hit.item)
+    }
+    if (shown < count) omitted.push(count - shown + ' matches')
+    if (omitted.length) lines.push('Omitted ' + omitted.join(', '))
+    return lines.join('\n')
+  }
+  return { gaps, search, trace, describe, compact, inbound, incomplete }
+}
+
+function mountFeatures(report, { index, draft, state, openFile, toggle, coverage }) {
+  const {
+    nodes,
+    features: { items },
+  } = report.graph
+  const { search, trace, gaps, inbound, compact } = featureSearch(report, index)
+  const pane = $('featurePane'),
+    tree = $('callTree'),
+    box = $('featureHits'),
+    query = $('featureQuery')
+  const mobile = matchMedia('(max-width:720px)')
+  const fileName = (i) => display(nodes[i].path.split('/').at(-1))
+  const locationOf = (item) => nodes[item.file].path + ':' + item.line
+  const issues = items.filter((item) => item.issue).length
+  const filters = ['all', 'actions', 'functions']
+  let filter = 'all',
+    hits = [],
+    root,
+    flow,
+    pos = 0,
+    timer,
+    loaded = 0
+  const current = () => flow?.steps[pos].item
+  const kinds = {
+    'Empty function': 'The body has no statements.',
+    'Not implemented': 'This function only throws a placeholder error.',
+    'Missing handler': 'This event has no handler value.',
+    'Temporary name':
+      'The name still has a draft marker. Check the implementation and its callers.',
+    'Matching implementation':
+      'These bodies match after local names are normalized. Check whether both are needed.',
+    'Similar function names': 'Both names exist in this file. Check which version the action should use.',
+    'Same name after stub':
+      'This function gained a body and kept the same name. Check whether the name still fits.',
+  }
+  function toggleShelf(open) {
+    pane.classList.toggle('picking', open)
+    $('featurePicker').setAttribute('aria-expanded', open)
+  }
+  function focusQuery() {
+    toggleShelf(true)
+    query.focus()
+    query.select()
+  }
+  $('featurePicker').onclick = () => {
+    if (pane.classList.contains('picking')) toggleShelf(false)
+    else focusQuery()
+  }
+  function symbol(item) {
+    const mark = el('i', 'featureGlyph ' + (item.issue ? 'issue' : item.event ? 'action' : 'fn'))
+    mark.append(icon(item.issue ? 'warn' : item.event ? 'cursor' : 'code', 18))
+    return mark
+  }
+  function resultButton({ id, item }) {
+    const b = el('button', 'featureResult')
+    const label = el('span')
+    label.append(
+      el('b', 'cut', display(item.name)),
+      el('small', 'cut', fileName(item.file) + ':' + item.line),
+    )
+    b.append(symbol(item), label, icon('right', 15))
+    b.title = display(locationOf(item))
+    b.dataset.id = id
+    b.setAttribute('aria-pressed', id === root?.id)
+    b.onclick = () => {
+      toggleShelf(false)
+      choose({ id, item })
+      if (mobile.matches) tree.querySelector('button')?.focus({ preventScroll: true })
+    }
+    return b
+  }
+  function appendHits() {
+    $('featureMore')?.remove()
+    for (const hit of hits.slice(loaded, loaded + 60)) box.append(resultButton(hit))
+    loaded += 60
+    if (hits.length > loaded) {
+      const more = el('button', 'soft', 'Show more')
+      more.id = 'featureMore'
+      more.onclick = () => {
+        const start = loaded
+        appendHits()
+        box.children[start]?.focus()
+      }
+      box.append(more)
+    }
+  }
+  function renderResults(prefer) {
+    hits = search(query.value, filter)
+    const wanted = hits.find((hit) => hit.id === prefer) ?? hits[0]
+    if (wanted && hits.indexOf(wanted) >= 60) hits = [wanted, ...hits.filter((h) => h !== wanted)]
+    $('issueFilter').setAttribute('aria-pressed', filter === 'issues')
+    $('featureFilters').classList.toggle('off', filter === 'issues')
+    ;[...$('featureFilters').children].forEach((b, i) => {
+      b.setAttribute('aria-pressed', filter === filters[i])
+      if (filter === filters[i]) $('featureFilters').style.setProperty('--at', i)
+    })
+    $('featureCount').textContent = hits.length + (hits.length === 1 ? ' result' : ' results')
+    $('narrowCount').textContent = hits.length
+    box.replaceChildren()
+    loaded = 0
+    appendHits()
+    if (!hits.length) {
+      const reset = el('button', 'soft', 'Clear filters')
+      reset.onclick = () => {
+        filter = 'all'
+        query.value = ''
+        renderResults()
+        query.focus()
+      }
+      box.append(
+        el('p', '', items.length ? 'No matches.' : 'No actions or functions indexed.'),
+        reset,
+      )
+    }
+    box.scrollTop = 0
+    choose(wanted)
+  }
+  function inspectFunction(id) {
+    stop()
+    filter = 'all'
+    query.value = items[id].name
+    toggleShelf(false)
+    renderResults(id)
+    tree.querySelector('button')?.focus()
+  }
+  function relationship(id, caption) {
+    const item = items[id]
+    const b = el('button', 'relation'),
+      label = el('span')
+    label.append(el('small', 'cut', caption), el('b', 'cut', display(item.name)))
+    b.title = display(locationOf(item))
+    b.append(label, icon('right', 16))
+    b.onclick = () => inspectFunction(id)
+    return b
+  }
+  function refreshDraft() {
+    const item = current()
+    if (!item) return
+    const included = draft.has(nodes[item.file].path)
+    $('stepDraft').setAttribute('aria-pressed', included)
+    $('stepDraft').replaceChildren(
+      icon(included ? 'minus' : 'plus'),
+      included ? 'Remove from draft' : 'Add file to draft',
+    )
+  }
+  function nameReview(item) {
+    const panel = $('nameReview')
+    panel.replaceChildren()
+    panel.hidden = !item.issue
+    $('reviewName').hidden = panel.hidden
+    if (panel.hidden) return
+    const heading = el(
+      'h3',
+      'row',
+      item.related !== undefined
+        ? 'Compare definitions'
+        : item.baseLine
+          ? 'Name history'
+          : 'Check callers',
+    )
+    heading.prepend(icon(item.baseLine ? 'branch' : 'inspect', 16))
+    panel.append(heading)
+    function definition(def) {
+      const block = el('div', 'definition')
+      const calls = inbound.get(def)
+      const label = el('div', 'definitionTitle row')
+      label.append(
+        symbol(def),
+        el('b', 'cut', display(def.name)),
+        el('small', '', fileName(def.file) + ':' + def.line),
+      )
+      label.title = display(locationOf(def))
+      block.append(label)
+      if (!calls.length) block.append(el('small', '', 'No direct caller found in this scan.'))
+      else {
+        for (const { id, at } of calls.slice(0, 2)) {
+          const caller = items[id]
+          const b = el('button', 'callerLine')
+          b.append(
+            icon(caller.event ? 'cursor' : 'code', 14),
+            el('span', 'cut', display(caller.name)),
+            el('small', 'cut', fileName(caller.file) + ':' + at),
+            icon('right', 14),
+          )
+          b.title = 'Inspect ' + display(caller.name)
+          b.onclick = () => inspectFunction(id)
+          block.append(b)
+        }
+        if (calls.length > 2)
+          block.append(el('small', '', String(calls.length - 2) + ' more callers'))
+      }
+      panel.append(block)
+    }
+    if (item.baseLine) {
+      const before = el('div', 'definition')
+      const source = el('div', 'definitionTitle row')
+      source.append(
+        icon('branch', 16),
+        el('b', 'cut', display(item.name)),
+        el('small', '', report.base.slice(0, 8) + ':' + item.baseLine),
+      )
+      before.append(source, el('small', '', 'Stub at the task base'))
+      panel.append(before)
+    }
+    definition(item)
+    if (item.related !== undefined) {
+      definition(items[item.related])
+      const see = relationship(item.related, 'Inspect other definition')
+      panel.append(see)
+    }
+    enter(panel, 4)
+  }
+  $('reviewName').onclick = () => {
+    stop()
+    const step = flow.steps[pos]
+    copyText(compact([{ id: step.id, item: step.item }], true, true), 'Review task')
+  }
+  function details() {
+    const step = flow.steps[pos],
+      item = step.item
+    $('stepCard').scrollTop = 0
+    const scope = state(item.file) || (report.allowed.length ? 'Unlisted' : 'No scope')
+    const badges = $('stepBadges')
+    badges.replaceChildren(
+      el('span', 'tag', item.event || 'Function'),
+      el(
+        'span',
+        'tag ' +
+          (scope === 'Blocked'
+            ? 'negative'
+            : ['Allowed', 'Listed'].includes(scope)
+              ? 'positive'
+              : 'quiet'),
+        scope,
+      ),
+    )
+    $('stepName').textContent = display(item.name)
+    $('stepLocation').textContent = display(locationOf(item))
+    const evidence = $('stepEvidence')
+    evidence.replaceChildren()
+    if (item.issue) {
+      const flag = el('div', 'finding')
+      const head = el('b', 'row', item.issue)
+      head.prepend(icon('warn', 16))
+      flag.append(head, el('p', '', kinds[item.issue]))
+      if (item.baseLine)
+        flag.append(el('code', '', 'Base ' + report.base.slice(0, 8) + ' · line ' + item.baseLine))
+      evidence.append(flag)
+    }
+    if (step.parent !== undefined) {
+      const from = flow.steps[step.parent].item
+      evidence.append(
+        el('small', '', 'From ' + display(from.name) + ' · ' + fileName(from.file) + ':' + step.at),
+      )
+    }
+    if (item.unknown)
+      evidence.append(
+        el('small', '', item.unknown + ' unresolved call' + (item.unknown === 1 ? '' : 's')),
+      )
+    if (step.repeat) evidence.append(el('small', '', 'Already shown above.'))
+    nameReview(item)
+    const callers = inbound.get(item)
+    const list = $('callers')
+    list.replaceChildren()
+    if (callers.length && step.parent === undefined && (!item.issue || callers.length > 2)) {
+      const group = el('details')
+      const title = el('summary', '', 'Callers · ' + callers.length)
+      group.open = !!item.issue || callers.length === 1
+      group.append(title)
+      function more(start) {
+        for (const { id, at } of callers.slice(start, start + 10))
+          group.append(relationship(id, fileName(items[id].file) + ':' + at))
+        if (start + 10 < callers.length) {
+          const next = el('button', 'soft', 'Show more')
+          next.onclick = () => {
+            next.remove()
+            more(start + 10)
+          }
+          group.append(next)
+        }
+      }
+      more(0)
+      list.append(group)
+    }
+    refreshDraft()
+    enter($('stepBody'), 5)
+  }
+  function renderTests() {
+    const list = $('testList')
+    list.replaceChildren()
+    if (!flow.tests.length) list.append(el('small', '', 'No importing tests found.'))
+    function more(start) {
+      for (const id of flow.tests.slice(start, start + 5)) {
+        const b = el('button', 'relation')
+        b.append(icon('check', 16), el('span', 'cut', fileName(id)), icon('right', 15))
+        b.title = display(nodes[id].path)
+        b.onclick = () => openFile(id)
+        list.append(b)
+      }
+      if (start + 5 < flow.tests.length) {
+        const next = el('button', 'soft', 'Show more')
+        next.onclick = () => {
+          next.remove()
+          more(start + 5)
+        }
+        list.append(next)
+      }
+    }
+    more(0)
+  }
+  function select(i, follow = false) {
+    pos = i
+    const path = new Set()
+    for (let j = i; j !== undefined; j = flow.steps[j].parent) path.add(j)
+    const buttons = tree.querySelectorAll('.callStep')
+    buttons.forEach((b, j) => {
+      b.setAttribute('aria-pressed', j === i)
+      b.classList.toggle('onPath', path.has(j))
+    })
+    tree
+      .querySelectorAll('[data-to]')
+      .forEach((wire) => wire.classList.toggle('onPath', path.has(Number(wire.dataset.to))))
+    const frame = $('treeWindow')
+    const top = buttons[i].offsetTop
+    if (
+      top < frame.scrollTop ||
+      top + buttons[i].offsetHeight > frame.scrollTop + frame.clientHeight
+    )
+      frame.scrollTo({
+        top: Math.max(0, top - frame.clientHeight / 3),
+        behavior: reduced.matches ? 'instant' : 'smooth',
+      })
+    $('treeStatus').textContent =
+      'Step ' + (pos + 1) + ' of ' + flow.steps.length + (flow.limited ? ' · Limited' : '')
+    details()
+    if (!follow && mobile.matches)
+      (current().issue ? $('nameReview') : $('stepCard')).scrollIntoView({
+        block: 'nearest',
+        behavior: reduced.matches ? 'instant' : 'smooth',
+      })
+  }
+  function drawBranches() {
+    if (pane.hidden || !flow) return
+    const svg = $('branchWires'),
+      buttons = tree.querySelectorAll('.callStep')
+    if (!svg || !buttons.length) return
+    const wires = []
+    for (let i = 1; i < buttons.length; i++) {
+      const from = buttons[flow.steps[i].parent],
+        to = buttons[i]
+      const x = from.offsetLeft + Math.min(18, (to.offsetLeft - from.offsetLeft) / 2)
+      const y = from.offsetTop + from.offsetHeight
+      const end = to.offsetTop + to.offsetHeight / 2,
+        r = Math.min(10, to.offsetLeft - x)
+      const d =
+        'M' + x + ' ' + y + ' V' + (end - r) + ' q0 ' + r + ' ' + r + ' ' + r + ' H' + to.offsetLeft
+      wires.push(
+        '<g data-to="' +
+          i +
+          '" class="' +
+          (to.classList.contains('onPath') ? 'onPath' : '') +
+          '"><path d="' +
+          d +
+          '"/><path class="spark" pathLength="100" d="' +
+          d +
+          '"/><circle cx="' +
+          to.offsetLeft +
+          '" cy="' +
+          end +
+          '" r="3"/></g>',
+      )
+    }
+    svg.innerHTML = wires.join('')
+  }
+  function choose(hit) {
+    stop()
+    root = hit
+    for (const button of box.querySelectorAll('[data-id]'))
+      button.setAttribute('aria-pressed', Number(button.dataset.id) === hit?.id)
+    tree.replaceChildren()
+    $('nameReview').hidden = true
+    $('treeWindow').scrollTop = 0
+    $('treeStatus').textContent = ''
+    $('stepCard').hidden = !hit
+    $('playFlow').disabled = !hit
+    if (!hit) {
+      flow = null
+      const empty = el('div', 'noTree')
+      empty.append(icon('search', 32), el('b', '', 'No matching features'))
+      tree.append(empty)
+      return
+    }
+    flow = trace(hit.id)
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg')
+    svg.id = 'branchWires'
+    svg.setAttribute('aria-hidden', 'true')
+    tree.append(svg)
+    flow.steps.forEach(({ item, depth, repeat }, i) => {
+      const b = el('button', 'callStep')
+      b.style.setProperty('--level', depth)
+      const label = el('span')
+      label.append(
+        el('b', 'cut', display(item.name)),
+        el('small', 'cut', fileName(item.file) + ':' + item.line),
+      )
+      const badge = item.issue
+        ? 'Review'
+        : repeat
+          ? 'Seen'
+          : state(item.file) === 'Blocked'
+            ? 'Blocked'
+            : item.event || 'Function'
+      b.append(
+        symbol(item),
+        label,
+        el('span', 'stepType ' + (['Review', 'Blocked'].includes(badge) ? 'negative' : ''), badge),
+      )
+      b.title = display(locationOf(item))
+      b.onclick = () => {
+        stop()
+        select(i)
+      }
+      tree.append(b)
+      if (i < 9)
+        motion(
+          b,
+          [
+            { opacity: 0, transform: 'translateY(7px)' },
+            { opacity: 1, transform: 'none' },
+          ],
+          { delay: i * 40, fill: 'backwards' },
+        )
+    })
+    $('playFlow').disabled = flow.steps.length < 2
+    drawBranches()
+    select(0, true)
+    renderTests()
+  }
+  function stop() {
+    clearTimeout(timer)
+    timer = undefined
+    $('flowCard').classList.remove('playing')
+    $('playFlow').replaceChildren(icon('play', 14), 'Follow')
+  }
+  $('playFlow').onclick = () => {
+    if (timer) return stop()
+    $('playFlow').replaceChildren(icon('stop', 14), 'Stop')
+    $('flowCard').classList.add('playing')
+    select(0, true)
+    function advance() {
+      if (pos === flow.steps.length - 1) return stop()
+      select(pos + 1, true)
+      timer = setTimeout(advance, 1450)
+    }
+    timer = setTimeout(advance, 850)
+  }
+  $('copyLocation').onclick = () => copyText(locationOf(current()), 'File and line')
+  $('stepMap').onclick = () => openFile(current().file)
+  $('stepDraft').onclick = () => {
+    stop()
+    toggle(current().file)
+  }
+  $('treeHelp').onclick = () => {
+    stop()
+    $('treeInfo').showModal()
+  }
+  $('featureCoverage').onclick = () => {
+    stop()
+    coverage()
+  }
+  $('featureCoverage').append(
+    icon(gaps ? 'warn' : 'files', 15),
+    gaps ? gaps + (gaps === 1 ? ' gap' : ' gaps') : nodes.length + ' files',
+  )
+  $('issueFilter').append(icon('warn', 15), issues + (issues === 1 ? ' issue' : ' issues'))
+  $('issueFilter').onclick = () => {
+    filter = filter === 'issues' ? 'all' : 'issues'
+    renderResults()
+  }
+  ;[...$('featureFilters').children].forEach((button, i) => {
+    button.onclick = () => {
+      filter = filters[i]
+      renderResults()
+    }
+  })
+  query.oninput = () => renderResults()
+  $('openBrief').addEventListener('click', stop)
+  selectedFeatureBrief = () => compact(root ? [root] : [])
+  new ResizeObserver(drawBranches).observe(tree)
+  document.addEventListener('keydown', (e) => {
+    if (pane.hidden || document.querySelector('dialog[open]') || e.ctrlKey || e.metaKey || e.altKey)
+      return
+    if (e.key === 'Escape') {
+      stop()
+      toggleShelf(false)
+    }
+    if (e.key === '/' && e.target !== query) {
+      e.preventDefault()
+      focusQuery()
+    }
+    if (e.key === 'Enter' && e.target === query) {
+      e.preventDefault()
+      box.querySelector('.featureResult')?.click()
+    }
+    const row = e.target.closest('.featureResult')
+    if ((row || e.target === query) && ['ArrowDown', 'ArrowUp'].includes(e.key)) {
+      e.preventDefault()
+      if (e.key === 'ArrowDown')
+        (row ? row.nextElementSibling : box.querySelector('.featureResult'))?.focus()
+      else (row?.previousElementSibling || query).focus()
+    }
+  })
+  return {
+    stop,
+    refreshDraft,
+    file: () => (pane.hidden ? undefined : current()?.file),
+    show(visible) {
+      stop()
+      pane.hidden = !visible
+      if (!visible) return
+      if (!hits.length) renderResults()
+      drawBranches()
+      refreshDraft()
+      enter(pane)
+    },
+  }
+}
+
 function mountMap(report) {
   const { nodes, links, cycles, name } = report.graph
   const scoped = report.allowed.length > 0
@@ -3392,13 +4854,16 @@ function mountMap(report) {
   const approved = new Set(report.allowed)
   const draft = new Set(approved)
   const blockedPaths = new Set(report.blocked)
-  const { into, out, all } = graphIndex(report)
+  const index = graphIndex(report)
+  const { into, out, all } = index
   const title = (i) => display(nodes[i].path)
   const fileName = (i) => title(i).split('/').at(-1)
   const folder = (i) => title(i).split('/').slice(0, -1).join('/') || '.'
   const touched = (i) => lookup.has(nodes[i].path)
   const blocked = (i) => blockedPaths.has(nodes[i].path)
-  const issue = (i) => scanGap(nodes[i])
+  const skippedFeatures = new Set(report.graph.features?.skipped)
+  const baseGaps = new Set(report.graph.features?.historyGaps)
+  const issue = (i) => scanGap(nodes[i]) || skippedFeatures.has(i) || baseGaps.has(i)
   const state = (i) =>
     blocked(i)
       ? 'Blocked'
@@ -3428,7 +4893,27 @@ function mountMap(report) {
   $('mode').textContent = sample ? 'Offline demo' : 'Repository'
   $('repoName').textContent = display(name)
   $('repoHead').append(sample ? 'Sample repository' : 'Working tree · ' + report.head.slice(0, 8))
-  $('mapTabs').hidden = !scoped
+  const features = report.graph.features
+    ? mountFeatures(report, {
+        index,
+        draft,
+        state,
+        openFile(id) {
+          switchPane('map')
+          jump(id)
+          $('filePicker').focus({ preventScroll: true })
+        },
+        toggle: toggleDraft,
+        coverage: () => $('coverage').showModal(),
+      })
+    : null
+  $('featureTip').hidden = !!features
+  $('mapTabs').hidden = !scoped && !features
+  $('showFeatures').hidden = !features
+  $('showReview').hidden = !scoped
+  const tabs = [...$('mapTabs').children].filter((button) => !button.hidden)
+  $('mapTabs').style.setProperty('--count', tabs.length)
+  $('mapTabs').classList.toggle('three', tabs.length === 3)
   $('showReview').append(' (' + report.changed.length + ')')
   $('changeInfo').classList.add(
     report.blocked.length ? 'negative' : scoped ? 'positive' : 'neutral',
@@ -3469,6 +4954,16 @@ function mountMap(report) {
     row.append(label, el('b', '', count))
     $('totals').append(row)
   }
+  if (skippedFeatures.size) {
+    const row = el('div', 'row')
+    row.append('Feature scan skipped', el('b', '', skippedFeatures.size))
+    $('totals').append(row)
+  }
+  if (baseGaps.size) {
+    const row = el('div', 'row')
+    row.append('Base comparison skipped', el('b', '', baseGaps.size))
+    $('totals').append(row)
+  }
   const details = {
     asset: 'Only JavaScript and TypeScript files are parsed for imports.',
     missing: 'Missing from the working tree inventory. Previous contents are not scanned.',
@@ -3483,6 +4978,8 @@ function mountMap(report) {
   }
   const status = (i) =>
     details[nodes[i].status] +
+    (skippedFeatures.has(i) ? ' Feature scan incomplete.' : '') +
+    (baseGaps.has(i) ? ' Base comparison unavailable.' : '') +
     (nodes[i].unresolved ? ' ' + nodes[i].unresolved + ' unresolved relative reference(s).' : '')
   for (const dialog of document.querySelectorAll('.mapDialog')) {
     dialog.querySelector('.sectionhead button').onclick = () => dialog.close()
@@ -3533,33 +5030,42 @@ function mountMap(report) {
   }
   $('origin').onclick = () => rewind(0)
 
-  function switchPane(map) {
+  function switchPane(view) {
     stopTrace()
-    $('reviewPane').hidden = map
+    const map = view === 'map'
+    $('reviewPane').hidden = view !== 'review'
     pane.hidden = !map
-    $('mapTabs').style.setProperty('--at', map ? 0 : 1)
-    $('showMap').setAttribute('aria-pressed', map)
-    $('showReview').setAttribute('aria-pressed', !map)
+    features?.show(view === 'features')
+    tabs.forEach((tab, i) => {
+      const on = tab.id.toLowerCase() === 'show' + view
+      if (on) $('mapTabs').style.setProperty('--at', i)
+      tab.setAttribute('aria-pressed', on)
+    })
     $('foot').textContent = sample
-      ? 'Sample data · Run patchknot map in your own project.'
-      : 'Local snapshot · Run patchknot map to refresh.'
+      ? 'Sample data · Run patchknot map' +
+        (features ? ' --features' : '') +
+        ' in your own project.'
+      : 'Local snapshot · Run patchknot map' + (features ? ' --features' : '') + ' to refresh.'
     if (map) paint()
-    else enter($('reviewPane'))
+    else if (view === 'review') enter($('reviewPane'))
   }
+  $('showFeatures').onclick = () => switchPane('features')
   $('showMap').onclick = () => {
     if (!pane.hidden) return
-    const where = selected && nodes.findIndex((n) => n.path === selected.path)
+    const where =
+      !$('reviewPane').hidden && selected && nodes.findIndex((n) => n.path === selected.path)
     if (Number.isInteger(where) && where >= 0 && where !== active) {
       trail.push(active)
       active = where
       arrival = null
       pages.fill(0)
     }
-    switchPane(true)
+    switchPane('map')
   }
   $('showReview').onclick = () => {
-    if (pane.hidden) return
-    const file = files.find((f) => f.path === nodes[active]?.path)
+    if (!$('reviewPane').hidden) return
+    const target = features?.file() ?? active
+    const file = files.find((f) => f.path === nodes[target]?.path)
     if (file) {
       $('query').value = ''
       setFilter('All')
@@ -3567,7 +5073,7 @@ function mountMap(report) {
       if (files.indexOf(file) >= 60) $('query').value = display(file.path)
       renderFiles()
     }
-    switchPane(false)
+    switchPane('review')
   }
   function jump(id, via = null, playing = false) {
     if (!playing) stopTrace()
@@ -3902,6 +5408,9 @@ function mountMap(report) {
     step()
   }
   function updateDraft() {
+    features?.refreshDraft()
+    $('scopeEdit').title = 'Draft scope · ' + draft.size
+    $('scopeEdit').setAttribute('aria-label', $('scopeEdit').title)
     $('scopeEdit').replaceChildren(
       icon('shield'),
       'Draft scope' + (draft.size ? ' · ' + draft.size : ''),
@@ -3972,13 +5481,14 @@ function mountMap(report) {
     enter($('impactList'), 4)
   }
   $('pathCopy').onclick = () => copyText(nodes[active].path, 'File path')
-  $('include').onclick = () => {
+  $('include').onclick = () => toggleDraft(active)
+  function toggleDraft(file) {
     stopTrace()
-    const path = nodes[active].path
+    const path = nodes[file].path
     if (draft.has(path)) draft.delete(path)
     else draft.add(path)
     updateDraft()
-    drawImpact()
+    if (!pane.hidden) drawImpact()
     notify(draft.has(path) ? 'Added to draft' : 'Removed from draft')
   }
   function scopeList() {
@@ -4008,7 +5518,8 @@ function mountMap(report) {
   }
   $('scopeEdit').onclick = () => {
     stopTrace()
-    if (active !== undefined) drawImpact()
+    features?.stop()
+    if (!pane.hidden && active !== undefined) drawImpact()
     scopeList()
     $('draftScope').showModal()
   }
@@ -4119,6 +5630,7 @@ function mountMap(report) {
   }
   $('showSkipped').onclick = () => {
     $('coverage').close()
+    if (pane.hidden) switchPane('map')
     openFiles(4)
   }
   $('cycles').onclick = () => openFiles(3)
@@ -4130,7 +5642,8 @@ function mountMap(report) {
     paintTrail()
   })
   document.fonts.ready.then(draw)
-  switchPane(true)
+  updateDraft()
+  switchPane(features && location.hash === '#features' ? 'features' : 'map')
 }
 mountMap(snapshot)
 

@@ -8,7 +8,7 @@ const substitutes = { '.js': ['.ts', '.tsx'], '.jsx': ['.tsx'], '.mjs': ['.mts']
 const sourceFile = /\.[cm]?[jt]sx?$/i
 const limits = { files: 5000, perFile: 1024 * 1024, bytes: 48 * 1024 * 1024, links: 50000 }
 
-function localTarget(path, specifier, ids) {
+export function localTarget(path, specifier, ids) {
   const base = posix.join(posix.dirname(path), specifier)
   if (ids.has(base)) return ids.get(base)
   const ext = posix.extname(base)
@@ -21,17 +21,20 @@ function localTarget(path, specifier, ids) {
   }
 }
 
-function references(path, text) {
+export function parseModule(path, text) {
   const plugins = ['decorators-legacy', 'importAttributes', 'deprecatedImportAssert']
   if (/\.[cm]?tsx?$/i.test(path)) plugins.push('typescript')
   if (!/\.[cm]?ts$/i.test(path)) plugins.push('jsx')
-  const tree = parse(text, {
+  return parse(text, {
     sourceType: 'unambiguous',
     plugins,
     createImportExpressions: true,
     attachComment: false,
     allowReturnOutsideFunction: true,
   })
+}
+
+function references(tree) {
   const stack = [tree.program]
   const refs = []
   while (stack.length) {
@@ -158,7 +161,7 @@ function readSource(root, path, budget) {
   }
 }
 
-export function buildGraph(report, cwd = process.cwd()) {
+export function buildGraph(report, cwd = process.cwd(), featureIndex) {
   const root = realpathSync(cwd)
   const tracked = workingPaths(cwd, report.head)
   const inventory = [...new Set([...tracked, ...report.changed, ...report.allowed])].sort()
@@ -197,7 +200,12 @@ export function buildGraph(report, cwd = process.cwd()) {
       bytes += result.bytes.length
       let refs
       try {
-        refs = references(path, new TextDecoder('utf-8', { fatal: true }).decode(result.bytes))
+        const tree = parseModule(
+          path,
+          new TextDecoder('utf-8', { fatal: true }).decode(result.bytes),
+        )
+        refs = references(tree)
+        featureIndex?.add(tree, from, (specifier) => localTarget(path, specifier, ids), path)
       } catch {
         node.status = 'unparsed'
         continue
@@ -221,5 +229,7 @@ export function buildGraph(report, cwd = process.cwd()) {
     }
   }
   const cycles = markCycles(nodes, links)
-  return { version: 1, name: basename(root), nodes, links, cycles }
+  const graph = { version: 1, name: basename(root), nodes, links, cycles }
+  if (featureIndex) graph.features = featureIndex.finish()
+  return graph
 }

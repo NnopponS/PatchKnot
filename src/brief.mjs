@@ -2,7 +2,7 @@
 export const briefBytes = 768
 const encoder = new TextEncoder()
 export const byteCount = (s) => encoder.encode(s).length
-const quoted = (s) =>
+export const quoted = (s) =>
   JSON.stringify(s).replace(
     /[\u007f-\u009f\u2028-\u202e\u2066-\u2069]/g,
     (c) => '\\u' + c.charCodeAt(0).toString(16).padStart(4, '0'),

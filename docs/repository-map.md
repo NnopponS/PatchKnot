@@ -2,6 +2,8 @@
 
 Open the [offline checkout example](https://github.com/NnopponS/PatchKnot/raw/refs/heads/main/examples/Repository.html) or run `patchknot demo map`. The demo replays a snapshot from a small TypeScript project. For your own files run `patchknot map` in the project root.
 
+Use `patchknot map --features` to add [Feature Finder](feature-finder.md). Select a UI action to open its call tree, compare implementations and see which tests import the affected files. You can also use `patchknot review --map --features` for a scoped review.
+
 ## Read a change
 
 The map starts on a blocked file when one exists. Otherwise it favors changed files and connected modules. Arrows point from each importer toward its dependency. At small widths the flow runs from top to bottom. The number on a column counts all neighbors. Use its arrows to page through them.
@@ -52,4 +54,4 @@ The first command writes the Git fields and a versioned `graph` object. Each ent
 
 An unscoped map normally returns exit 0 with `pass: null` and `allowed: null` on changed files. Conflicts and unsupported filename bytes still block. Use `patchknot check` with trusted approvals for enforcement. Mapping is opt-in and regular checks do not parse the project.
 
-**Save JSON** exports the snapshot, including working tree name, paths, Git states, commit IDs and link metadata. **Save scope** exports only the draft rules. Neither export includes your source bodies. The HTML snapshot remains in a temporary directory. Treat paths and relationships as potentially private.
+**Save JSON** exports the snapshot, including working tree name, paths, Git states, commit IDs and link metadata. **Save scope** exports only the draft rules. Feature snapshots also include labels, function names and call relationships. No export includes full source bodies. The HTML snapshot remains in a temporary directory. Treat paths and relationships as potentially private.

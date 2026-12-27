@@ -1,22 +1,22 @@
 # PatchKnot
 
-**Map your code, choose what an agent can change, and catch edits outside the task.**
+**Trace a button to its code, spot duplicate work, and check what an agent changed.**
 
 [![CI](https://github.com/NnopponS/PatchKnot/actions/workflows/ci.yml/badge.svg)](https://github.com/NnopponS/PatchKnot/actions/workflows/ci.yml)
 ![Node.js 22+](https://img.shields.io/badge/Node.js-22%2B-23573d)
 ![Offline reports](https://img.shields.io/badge/reports-offline-23573d)
 
-You asked for a checkout button. Why did the agent also change the checkout logic? PatchKnot shows which files import that code, then checks Git against the paths you approved. It runs locally with Node.js and Git. No API key or account required.
+An agent added `applyCouponV2`. Which version does the button call? PatchKnot follows the action to its handler and shows both definitions and their callers. It also checks Git against the files you approved. Everything runs locally with Node.js and Git. No model or API key required.
 
-[Repository map](docs/repository-map.md) · [Try the sandbox](docs/quickstart.md) · [CLI guide](#use-on-a-project) · [Agent workflow](docs/agent-workflow.md) · [Feature map lab](docs/csv-lab.md)
+[Feature Finder](docs/feature-finder.md) · [Repository map](docs/repository-map.md) · [Try the sandbox](docs/quickstart.md) · [CLI guide](#use-on-a-project) · [Agent workflow](docs/agent-workflow.md) · [Feature map lab](docs/csv-lab.md)
 
 ```sh
-npx --package=github:NnopponS/PatchKnot patchknot demo map
+npx --package=github:NnopponS/PatchKnot patchknot demo features
 ```
 
-![Checkout repository map with three importers, a blocked file, three dependencies and an impact list](docs/repository-map.png)
+![Feature Finder showing the six steps behind Buy now, a blocked checkout file and a related test](docs/features.png)
 
-[Download the interactive example](https://github.com/NnopponS/PatchKnot/raw/refs/heads/main/examples/Repository.html) and open it in a browser. Press **Trace** to follow the impact of the blocked change. Select a breadcrumb to jump back. Switch to **Review** to see why Git flagged it. This demo uses a recorded example and never reads your project.
+[Download the interactive example](https://github.com/NnopponS/PatchKnot/raw/refs/heads/main/examples/Repository.html) and open it in a browser. Select **Features**, then **Follow** to trace “Buy now”. Select **Issues** to compare two coupon functions or see how `runStep` kept its temporary name after gaining a working implementation. This demo uses a local example.
 
 ## Install
 
@@ -29,6 +29,20 @@ patchknot --help
 
 From a source checkout, run `npm ci --ignore-scripts` once and use `node cli.mjs` in place of `patchknot`. The repository map uses Babel's parser. The HTML demos already include their browser assets.
 
+## Find a feature
+
+Run these commands in the root of a Git checkout with at least one commit. Replace the example label with one from your app.
+
+```sh
+patchknot find "Buy now"
+patchknot map --features
+patchknot find --issues --changed
+```
+
+The first command prints a compact call tree and a related test when available. The dashboard lets you search labels, functions and paths. The last command flags possible stubs, stale names and matching implementations in changed files. It returns 1 for findings. Review the callers before renaming or removing anything.
+
+Feature scans are opt-in because they can expose UI labels and function names. They follow static JavaScript and TypeScript links and may miss dynamic behavior. [See examples, limits and exit codes](docs/feature-finder.md).
+
 ## Map a real repository
 
 Run this from the root of a Git working tree with at least one commit.
@@ -36,6 +50,8 @@ Run this from the root of a Git working tree with at least one commit.
 ```sh
 patchknot map
 ```
+
+![Checkout repository map with three importers, a blocked file, three dependencies and an impact list](docs/repository-map.png)
 
 1. Press `/` to find a file. Select a neighbor to inspect an import and its source line. **Impact** lists direct and indirect importers. **Trace** follows one chain.
 2. Select **Add to draft** for each file you intend to edit. Open **Draft scope**, review the list and **Save scope** outside your project.
@@ -67,7 +83,9 @@ In the browser, **Copy brief** copies this compact output. The arrow beside it o
 | Git check | 228 tokens | 32 tokens |
 | Repository map | 758 tokens | 135 tokens |
 
-Measured with `o200k_base` on the nine-file [checkout snapshot](examples/checkout.json), excluding the demo flag. The check excludes the graph. Counts cover output text only, including the final newline. Results vary with filenames, graph structure and tokenizer.
+On the feature demo, a search for “Buy now” used **124 tokens**. The review task for `runStep` used **99 tokens**.
+
+Measured with `o200k_base` on the nine-file [checkout snapshot](examples/checkout.json), excluding the demo flag. The check excludes the graph. The feature demo also uses the [example source](examples/checkout-source.json). Counts cover output text only, including the final newline for terminal output. Results vary with filenames, graph structure and tokenizer.
 
 ## Use on a project
 
@@ -130,7 +148,7 @@ Keep the approved list and the checker in a trusted location when using a check 
 - The net committed difference between the chosen base and HEAD, staged edits, unstaged edits and non-ignored untracked files. Each layer is checked separately.
 - Both sides of a rename. An approved file still fails if Git reports an unresolved merge conflict.
 - If a filename contains invalid UTF-8, PatchKnot blocks that entry and still reviews the rest. It displays the path as `/!bytes/<hex>` and records the original bytes in the JSON field `pathBytes` as hexadecimal.
-- Paths, commit IDs and Git states. The HTML snapshot contains no file contents. It stays in the system temporary directory. Use `--no-open` to print the file URL without opening a browser.
+- Paths, commit IDs and Git states. Default reports exclude source text. Opt-in feature snapshots add names and labels. It stays in the system temporary directory. Use `--no-open` to print the file URL without opening a browser.
 
 PatchKnot detects changes after they happen. It cannot prevent writes, detect every intermediate edit, inspect ignored untracked files or prove that an approved change works. Run your own tests and review the diff.
 

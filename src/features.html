@@ -1,0 +1,104 @@
+<div id="featurePane" hidden>
+  <button
+    id="featurePicker"
+    class="soft"
+    data-icon="search"
+    aria-expanded="false"
+    aria-controls="featureShelf"
+  >
+    <span>Find a feature</span><span id="narrowCount" class="tag"></span>
+  </button>
+  <section id="featureShelf" aria-label="Feature finder">
+    <div class="sectionhead">
+      <h2>Feature finder</h2>
+      <button
+        class="tag"
+        id="issueFilter"
+        aria-pressed="false"
+        title="Review names, duplicate functions and empty handlers"
+      ></button>
+    </div>
+    <label class="search" data-icon="search">
+      <input
+        id="featureQuery"
+        type="search"
+        aria-label="Find a label, function or file"
+        placeholder="Label, function or file"
+        autocomplete="off"
+        spellcheck="false"
+      /><kbd>/</kbd>
+    </label>
+    <div id="featureFilters" class="segments" style="--count: 3" aria-label="Feature type">
+      <button aria-pressed="true">All</button>
+      <button aria-pressed="false">Actions</button>
+      <button aria-pressed="false">Functions</button>
+    </div>
+    <div id="featureHits" aria-label="Matches"></div>
+    <div class="featureSummary row">
+      <span id="featureCount" role="status"></span>
+      <button id="featureCoverage"></button>
+    </div>
+  </section>
+  <section id="flowCard" aria-label="Static call tree">
+    <div class="sectionhead">
+      <h2 data-icon="branch">Call tree</h2>
+      <button id="playFlow" class="tag"></button>
+    </div>
+    <div id="treeWindow">
+      <div id="callTree"></div>
+      <div id="nameReview" hidden></div>
+    </div>
+    <div class="featureSummary row">
+      <span id="treeStatus" role="status"></span>
+      <button id="treeHelp" data-icon="inspect" aria-label="How the call tree works">
+        Static scan
+      </button>
+    </div>
+  </section>
+  <section id="stepCard" aria-label="Selected step">
+    <div class="sectionhead">
+      <h2 data-icon="inspect">Step details</h2>
+      <button
+        id="copyLocation"
+        class="icon"
+        data-icon="copy"
+        aria-label="Copy file and line"
+        title="Copy file and line"
+      ></button>
+    </div>
+    <div id="stepBody">
+      <div id="stepBadges" class="row"></div>
+      <h2 id="stepName"></h2>
+      <code id="stepLocation"></code>
+      <div id="stepEvidence"></div>
+      <button id="reviewName" data-icon="copy" class="soft" hidden>Copy review task</button>
+      <div id="callers"></div>
+      <button id="stepMap" class="soft" data-icon="map">Show on map</button>
+      <button id="stepDraft" class="soft"></button>
+    </div>
+    <div id="related">
+      <h2>Related tests</h2>
+      <div id="testList"></div>
+    </div>
+  </section>
+</div>
+<dialog class="mapDialog" id="treeInfo" aria-labelledby="treeHeading">
+  <div class="sectionhead">
+    <h2 id="treeHeading">Reading the call tree</h2>
+    <button data-icon="close" class="icon" aria-label="Close"></button>
+  </div>
+  <p class="intro">
+    Each branch connects an event or function to a handler or call found in source. Follow steps
+    through the tree in source order. Actual execution can differ.
+  </p>
+  <p class="intro">
+    Issues flag empty handlers, temporary names, similar implementations and names kept after a stub
+    was filled in. Check the code before deciding on a fix. Unresolved calls, aliases and dynamic
+    behavior can hide other branches.
+  </p>
+  <p class="intro">
+    Related tests import a file in this tree, directly or indirectly. Run them to check behavior.
+    PatchKnot never executes project code.
+  </p>
+  <p class="intro">This snapshot includes labels and function names. Review them before sharing.</p>
+</dialog>

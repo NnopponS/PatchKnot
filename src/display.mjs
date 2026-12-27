@@ -46,8 +46,8 @@ export async function createPage(html) {
   await writeFile(path, html, { flag: 'wx', mode: 0o600 })
   return path
 }
-export async function showPage(path, noOpen) {
-  const url = pathToFileURL(path).href
+export async function showPage(path, noOpen, fragment = '') {
+  const url = pathToFileURL(path).href + (fragment ? '#' + fragment : '')
   console.log(url)
   if (
     noOpen ||

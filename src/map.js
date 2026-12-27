@@ -6,13 +6,16 @@ function mountMap(report) {
   const approved = new Set(report.allowed)
   const draft = new Set(approved)
   const blockedPaths = new Set(report.blocked)
-  const { into, out, all } = graphIndex(report)
+  const index = graphIndex(report)
+  const { into, out, all } = index
   const title = (i) => display(nodes[i].path)
   const fileName = (i) => title(i).split('/').at(-1)
   const folder = (i) => title(i).split('/').slice(0, -1).join('/') || '.'
   const touched = (i) => lookup.has(nodes[i].path)
   const blocked = (i) => blockedPaths.has(nodes[i].path)
-  const issue = (i) => scanGap(nodes[i])
+  const skippedFeatures = new Set(report.graph.features?.skipped)
+  const baseGaps = new Set(report.graph.features?.historyGaps)
+  const issue = (i) => scanGap(nodes[i]) || skippedFeatures.has(i) || baseGaps.has(i)
   const state = (i) =>
     blocked(i)
       ? 'Blocked'
@@ -42,7 +45,27 @@ function mountMap(report) {
   $('mode').textContent = sample ? 'Offline demo' : 'Repository'
   $('repoName').textContent = display(name)
   $('repoHead').append(sample ? 'Sample repository' : 'Working tree · ' + report.head.slice(0, 8))
-  $('mapTabs').hidden = !scoped
+  const features = report.graph.features
+    ? mountFeatures(report, {
+        index,
+        draft,
+        state,
+        openFile(id) {
+          switchPane('map')
+          jump(id)
+          $('filePicker').focus({ preventScroll: true })
+        },
+        toggle: toggleDraft,
+        coverage: () => $('coverage').showModal(),
+      })
+    : null
+  $('featureTip').hidden = !!features
+  $('mapTabs').hidden = !scoped && !features
+  $('showFeatures').hidden = !features
+  $('showReview').hidden = !scoped
+  const tabs = [...$('mapTabs').children].filter((button) => !button.hidden)
+  $('mapTabs').style.setProperty('--count', tabs.length)
+  $('mapTabs').classList.toggle('three', tabs.length === 3)
   $('showReview').append(' (' + report.changed.length + ')')
   $('changeInfo').classList.add(
     report.blocked.length ? 'negative' : scoped ? 'positive' : 'neutral',
@@ -83,6 +106,16 @@ function mountMap(report) {
     row.append(label, el('b', '', count))
     $('totals').append(row)
   }
+  if (skippedFeatures.size) {
+    const row = el('div', 'row')
+    row.append('Feature scan skipped', el('b', '', skippedFeatures.size))
+    $('totals').append(row)
+  }
+  if (baseGaps.size) {
+    const row = el('div', 'row')
+    row.append('Base comparison skipped', el('b', '', baseGaps.size))
+    $('totals').append(row)
+  }
   const details = {
     asset: 'Only JavaScript and TypeScript files are parsed for imports.',
     missing: 'Missing from the working tree inventory. Previous contents are not scanned.',
@@ -97,6 +130,8 @@ function mountMap(report) {
   }
   const status = (i) =>
     details[nodes[i].status] +
+    (skippedFeatures.has(i) ? ' Feature scan incomplete.' : '') +
+    (baseGaps.has(i) ? ' Base comparison unavailable.' : '') +
     (nodes[i].unresolved ? ' ' + nodes[i].unresolved + ' unresolved relative reference(s).' : '')
   for (const dialog of document.querySelectorAll('.mapDialog')) {
     dialog.querySelector('.sectionhead button').onclick = () => dialog.close()
@@ -147,33 +182,42 @@ function mountMap(report) {
   }
   $('origin').onclick = () => rewind(0)
 
-  function switchPane(map) {
+  function switchPane(view) {
     stopTrace()
-    $('reviewPane').hidden = map
+    const map = view === 'map'
+    $('reviewPane').hidden = view !== 'review'
     pane.hidden = !map
-    $('mapTabs').style.setProperty('--at', map ? 0 : 1)
-    $('showMap').setAttribute('aria-pressed', map)
-    $('showReview').setAttribute('aria-pressed', !map)
+    features?.show(view === 'features')
+    tabs.forEach((tab, i) => {
+      const on = tab.id.toLowerCase() === 'show' + view
+      if (on) $('mapTabs').style.setProperty('--at', i)
+      tab.setAttribute('aria-pressed', on)
+    })
     $('foot').textContent = sample
-      ? 'Sample data · Run patchknot map in your own project.'
-      : 'Local snapshot · Run patchknot map to refresh.'
+      ? 'Sample data · Run patchknot map' +
+        (features ? ' --features' : '') +
+        ' in your own project.'
+      : 'Local snapshot · Run patchknot map' + (features ? ' --features' : '') + ' to refresh.'
     if (map) paint()
-    else enter($('reviewPane'))
+    else if (view === 'review') enter($('reviewPane'))
   }
+  $('showFeatures').onclick = () => switchPane('features')
   $('showMap').onclick = () => {
     if (!pane.hidden) return
-    const where = selected && nodes.findIndex((n) => n.path === selected.path)
+    const where =
+      !$('reviewPane').hidden && selected && nodes.findIndex((n) => n.path === selected.path)
     if (Number.isInteger(where) && where >= 0 && where !== active) {
       trail.push(active)
       active = where
       arrival = null
       pages.fill(0)
     }
-    switchPane(true)
+    switchPane('map')
   }
   $('showReview').onclick = () => {
-    if (pane.hidden) return
-    const file = files.find((f) => f.path === nodes[active]?.path)
+    if (!$('reviewPane').hidden) return
+    const target = features?.file() ?? active
+    const file = files.find((f) => f.path === nodes[target]?.path)
     if (file) {
       $('query').value = ''
       setFilter('All')
@@ -181,7 +225,7 @@ function mountMap(report) {
       if (files.indexOf(file) >= 60) $('query').value = display(file.path)
       renderFiles()
     }
-    switchPane(false)
+    switchPane('review')
   }
   function jump(id, via = null, playing = false) {
     if (!playing) stopTrace()
@@ -516,6 +560,9 @@ function mountMap(report) {
     step()
   }
   function updateDraft() {
+    features?.refreshDraft()
+    $('scopeEdit').title = 'Draft scope · ' + draft.size
+    $('scopeEdit').setAttribute('aria-label', $('scopeEdit').title)
     $('scopeEdit').replaceChildren(
       icon('shield'),
       'Draft scope' + (draft.size ? ' · ' + draft.size : ''),
@@ -586,13 +633,14 @@ function mountMap(report) {
     enter($('impactList'), 4)
   }
   $('pathCopy').onclick = () => copyText(nodes[active].path, 'File path')
-  $('include').onclick = () => {
+  $('include').onclick = () => toggleDraft(active)
+  function toggleDraft(file) {
     stopTrace()
-    const path = nodes[active].path
+    const path = nodes[file].path
     if (draft.has(path)) draft.delete(path)
     else draft.add(path)
     updateDraft()
-    drawImpact()
+    if (!pane.hidden) drawImpact()
     notify(draft.has(path) ? 'Added to draft' : 'Removed from draft')
   }
   function scopeList() {
@@ -622,7 +670,8 @@ function mountMap(report) {
   }
   $('scopeEdit').onclick = () => {
     stopTrace()
-    if (active !== undefined) drawImpact()
+    features?.stop()
+    if (!pane.hidden && active !== undefined) drawImpact()
     scopeList()
     $('draftScope').showModal()
   }
@@ -733,6 +782,7 @@ function mountMap(report) {
   }
   $('showSkipped').onclick = () => {
     $('coverage').close()
+    if (pane.hidden) switchPane('map')
     openFiles(4)
   }
   $('cycles').onclick = () => openFiles(3)
@@ -744,6 +794,7 @@ function mountMap(report) {
     paintTrail()
   })
   document.fonts.ready.then(draw)
-  switchPane(true)
+  updateDraft()
+  switchPane(features && location.hash === '#features' ? 'features' : 'map')
 }
 mountMap(snapshot)

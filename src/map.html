@@ -6,6 +6,7 @@
   <div class="row mapTools">
     <div class="segments" id="mapTabs">
       <button id="showMap" data-icon="map" aria-pressed="true">Map</button>
+      <button id="showFeatures" data-icon="bolt" aria-pressed="false" hidden>Features</button>
       <button id="showReview" data-icon="files" aria-pressed="false">Review</button>
     </div>
     <button class="primary" id="scopeEdit" data-icon="shield">Draft scope</button>
@@ -96,6 +97,7 @@
     </section>
   </div>
 </div>
+<!--FEATURES-->
 <dialog class="mapDialog" id="finder" aria-labelledby="finderTitle">
   <div class="sectionhead">
     <h2 id="finderTitle">Find file</h2>
@@ -138,6 +140,10 @@
     missed.
   </p>
   <div id="totals"></div>
+  <p class="intro" id="featureTip">
+    To search UI labels and functions, run <code>patchknot map --features</code>. This adds labels
+    and names to the snapshot.
+  </p>
   <p class="intro">
     Impact follows importers in reverse. It shows possible dependencies, not runtime behavior. Git
     checks still include files without links.

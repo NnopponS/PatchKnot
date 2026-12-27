@@ -1,0 +1,16 @@
+{
+  "before": {
+    "src/checkout/checkout.ts": "import { formatCurrency } from '../lib/currency'\nimport { calculateTax } from './tax'\nimport { saveOrder } from './store'\n\nexport function checkout(cart) {\n  const total = cart.subtotal + calculateTax(cart.subtotal)\n  const amount = formatCurrency(total)\n  return saveOrder({ amount, items: cart.items })\n}\n\nexport function runStep(cart) {\n  return null\n}"
+  },
+  "files": {
+    "src/app/cart.tsx": "import { checkout, runStep } from '../checkout/checkout'\n\nexport function Cart({ cart }) {\n  return <section>\n    <button onClick={() => checkout(cart)}>Place order</button>\n    <button onClick={() => runStep(cart)}>Save cart</button>\n  </section>\n}",
+    "src/app/orders.tsx": "import { BuyButton } from '../components/BuyButton'\n\nexport function Orders({ cart }) {\n  const printReceipt = () => window.print()\n  return <section>\n    <BuyButton cart={cart} />\n    <button onClick={printReceipt}>Print receipt</button>\n  </section>\n}",
+    "src/checkout/checkout.ts": "import { formatCurrency } from '../lib/currency'\nimport { calculateTax } from './tax'\nimport { saveOrder } from './store'\n\nexport function checkout(cart) {\n  const total = cart.subtotal + calculateTax(cart.subtotal)\n  const amount = formatCurrency(total)\n  return saveOrder({ amount, items: cart.items })\n}\n\nexport function runStep(cart) {\n  return localStorage.setItem(\"saved-cart\", JSON.stringify(cart.items))\n}",
+    "src/checkout/store.ts": "const orders = []\nexport function saveOrder(order) {\n  orders.push(order)\n  return order\n}",
+    "src/checkout/tax.ts": "export function calculateTax(amount: number) {\n  return amount * 0.07\n}",
+    "src/components/BuyButton.tsx": "import { checkout } from '../checkout/checkout'\n\nexport function applyCoupon(total) {\n  return total * 0.9\n}\n\nfunction applyCouponV2(total) {\n  return Math.max(total - 10, 0)\n}\n\nexport function BuyButton({ cart }) {\n  const handleBuy = () => checkout(cart)\n  return <div>\n    <button onClick={handleBuy}>Buy now</button>\n    <button onClick={() => applyCouponV2(cart.subtotal)}>Apply coupon</button>\n  </div>\n}",
+    "src/lib/currency.ts": "export function formatCurrency(amount: number) {\n  return '$' + amount.toFixed(2)\n}",
+    "src/main.ts": "import { Orders } from './app/orders'\nimport { Cart } from './app/cart'\n\nexport const pages = [Orders, Cart]",
+    "tests/checkout.test.ts": "import { checkout } from '../src/checkout/checkout'\nimport { test } from 'node:test'\n\ntest('saves the order total', () => {\n  const order = checkout({ subtotal: 100, items: [] })\n  if (order.amount !== '$107.00') throw Error('Wrong total')\n})"
+  }
+}

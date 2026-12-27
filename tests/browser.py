@@ -272,6 +272,85 @@ def repository_demo(browser, width):
     print('Map',width,'PASS')
 
 
+def feature_demo(browser, width):
+    page=browser.new_page(viewport={'width':width,'height':850},offline=True,
+        color_scheme='light' if width<800 else 'dark', reduced_motion='reduce' if width==320 else 'no-preference')
+    page.set_default_timeout(6800)
+    errors=[]
+    requests=[]
+    page.on('pageerror', lambda e:errors.append(str(e)))
+    page.on('request',lambda r:requests.append(r.url.split(':')[0]))
+    page.goto(Path('examples/Repository.html').resolve().as_uri()+'#features')
+    page.evaluate("Object.defineProperty(navigator,'clipboard',{value:{writeText:async t=>window.copied=t}})")
+    assert page.is_visible('#featurePane')
+    assert page.locator('.callStep').count()==6
+    assert 'Buy now' in page.inner_text('#stepName')
+    assert 'checkout.test.ts' in page.inner_text('#testList')
+    assert page.locator('#branchWires g').count()==5
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    if width==1300:
+        page.click('#playFlow')
+        expect(page.locator('#stepName')).to_have_text('handleBuy')
+        page.keyboard.press('Escape')
+        assert page.inner_text('#playFlow')=='Follow'
+    page.locator('.callStep').nth(2).click()
+    assert 'Blocked' in page.inner_text('#stepBadges')
+    assert 'handleBuy' in page.inner_text('#stepEvidence')
+    page.click('#copyLocation')
+    assert page.evaluate('window.copied')=='src/checkout/checkout.ts:5'
+    page.click('#stepDraft')
+    assert 'Blocked' in page.inner_text('#stepBadges')
+    page.click('#scopeEdit')
+    assert page.locator('#draftPaths button').count()==3
+    page.click('#resetScope')
+    page.keyboard.press('Escape')
+    page.click('#stepMap')
+    assert 'checkout.ts' in page.inner_text('#focusPath')
+    page.click('#showFeatures')
+    page.click('#openBrief')
+    body=page.inner_text('#briefText')
+    assert 'Buy now' in body and 'handleBuy' in body and 'checkout.test.ts' in body
+    assert len(body.encode()) < 768
+    page.keyboard.press('Escape')
+    if width<=720:
+        page.click('#featurePicker')
+    page.click('#issueFilter')
+    assert page.locator('.featureResult').count()==2
+    page.locator('.featureResult').filter(has_text='runStep').click()
+    assert 'Same name after stub' in page.inner_text('#stepEvidence')
+    assert 'Save cart' in page.inner_text('#nameReview')
+    assert 'Stub at the task base' in page.inner_text('#nameReview')
+    if width<=720:
+        page.click('#featurePicker')
+    page.locator('.featureResult').filter(has_text='applyCouponV2').click()
+    assert 'applyCouponV2' in page.inner_text('#stepName')
+    assert 'Similar function names' in page.inner_text('#stepEvidence')
+    assert page.locator('#nameReview .definition').count()==2
+    assert 'Apply coupon' in page.inner_text('#nameReview')
+    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
+    page.click('#reviewName')
+    review=page.evaluate('window.copied')
+    assert len(review.encode()) < 768 and 'Compare "applyCoupon"' in review and 'Caller "Apply coupon"' in review
+    page.locator('#nameReview .callerLine').first.click()
+    assert page.inner_text('#stepName')=='Apply coupon'
+    assert page.locator('.callStep').count()==2
+    page.keyboard.press('/')
+    page.fill('#featureQuery','does not match')
+    assert page.locator('.featureResult').count()==0
+    page.fill('#featureQuery','calculate tax')
+    page.keyboard.press('ArrowDown')
+    page.keyboard.press('Enter')
+    assert page.inner_text('#stepName')=='calculateTax'
+    page.click('#testList .relation')
+    assert 'checkout.test.ts' in page.inner_text('#focusPath')
+    if width==320:
+        assert page.evaluate('document.getAnimations().length===0')
+    assert not errors,errors
+    assert set(requests)=={'file'}
+    page.close()
+    print('Features',width,'PASS')
+
+
 def working_map(browser):
     import tempfile
     from urllib.parse import urlparse, unquote
@@ -338,6 +417,18 @@ def working_map(browser):
         assert 'bad.js' in page.inner_text('#hits')
         page.locator('#hits button').first.click()
         assert 'parser' in page.inner_text('#scanNote')
+        (cwd / 'ui.tsx').write_text('''import { submit } from './root'
+const extra = 'private-marker'
+const Child = () => <button onClick={submit} aria-label={"save <b>now</b>"} />''')
+        (cwd / 'root.ts').write_text('export function submit() {return 42}')
+        open_map(1,'map','--features')
+        assert page.is_visible('#featurePane')
+        assert page.inner_text('#stepName')=='save <b>now</b>'
+        assert page.locator('#stepName b').count()==0
+        assert page.locator('.callStep').count()==2
+        page.click('#openBrief')
+        assert page.inner_text('#briefText')==run(0,'find','save <b>now</b>').strip()
+        page.keyboard.press('Escape')
         assert not errors, errors
         page.close()
         for path in pages:
@@ -354,5 +445,6 @@ with sync_playwright() as playwright:
     large_report(browser)
     for width in [1300, 768, 390, 320]:
         repository_demo(browser, width)
+        feature_demo(browser, width)
     working_map(browser)
     browser.close()

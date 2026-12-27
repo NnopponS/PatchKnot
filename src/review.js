@@ -306,7 +306,7 @@ $('scope').ontoggle = () => {
     $('allowed').append(fragment)
   }
 }
-let mapSelection
+let mapSelection, selectedFeatureBrief
 if (snapshot) {
   for (const id of ['save', 'share', 'real']) $(id).hidden = false
   for (const key of ['base', 'head']) {
@@ -332,6 +332,7 @@ if (snapshot) {
     ].join('\n')
   }
   function compactText() {
+    if (selectedFeatureBrief && !$('featurePane').hidden) return selectedFeatureBrief()
     return brief(
       snapshot,
       snapshot.graph ? ($('reviewPane').hidden ? mapSelection : selected?.path) : undefined,

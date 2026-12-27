@@ -26,10 +26,10 @@
 #mapBar .primary {
   min-height: 44px;
 }
-#mapBar + #mapPane + #reviewPane #real {
+#mapBar ~ #reviewPane #real {
   margin: 0 0 16px;
 }
-#mapBar + #mapPane + #reviewPane #real h1 {
+#mapBar ~ #reviewPane #real h1 {
   display: none;
 }
 .mapGrid {

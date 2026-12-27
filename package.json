@@ -1,6 +1,6 @@
 {
   "name": "patchknot",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Review a coding agent's Git changes against a list of approved files.",
   "type": "module",
   "private": true,
@@ -38,6 +38,7 @@
     "demo": "node cli.mjs demo"
   },
   "dependencies": {
-    "@babel/parser": "7.28.5"
+    "@babel/parser": "7.28.5",
+    "@babel/traverse": "7.28.5"
   }
 }

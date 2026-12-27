@@ -1,7 +1,7 @@
 import { brief } from './brief.mjs'
 import { parseArgs } from 'node:util'
 import { fileURLToPath } from 'node:url'
-import { readScope, reviewScope, saveScope, loadScopeFile } from './scope.mjs'
+import { readScope, reviewScope, saveScope, loadScopeFile, baseSources } from './scope.mjs'
 import { format, createPage, showPage } from './display.mjs'
 import { reportPage } from './report.mjs'
 import pkg from '../package.json' with { type: 'json' }
@@ -65,10 +65,63 @@ async function sample([mode, arg]) {
   return result.pass ? 0 : 1
 }
 
+async function scan(report, features) {
+  const { buildGraph } = await import('./graph.mjs')
+  const index =
+    features &&
+    (await import('./feature-index.mjs')).createFeatureIndex(baseSources(process.cwd(), report))
+  report.graph = buildGraph(report, process.cwd(), index || undefined)
+}
+
+async function find(args) {
+  const { values, positionals } = parseArgs({
+    args,
+    allowPositionals: true,
+    options: {
+      issues: { type: 'boolean' },
+      changed: { type: 'boolean' },
+      json: { type: 'boolean' },
+      brief: { type: 'boolean' },
+    },
+  })
+  if (positionals.length > 1)
+    throw Error('Quote a multi-word search, for example patchknot find "Buy now".')
+  if (values.json && values.brief) throw Error('Choose --brief or --json.')
+  const report = readScope(process.cwd(), { allowMissing: true })
+  await scan(report, true)
+  const { featureSearch } = await import('./find.mjs')
+  const index = featureSearch(report)
+  const hits = index.search(positionals[0], values.issues ? 'issues' : 'all', values.changed)
+  if (values.json)
+    console.log(
+      JSON.stringify(
+        {
+          version: 1,
+          gaps: index.gaps,
+          incomplete: index.incomplete(values.changed),
+          blocked: report.blocked.length,
+          scoped: !!report.allowed.length,
+          matches: hits.map((h) => index.describe(h.item)),
+        },
+        null,
+        2,
+      ),
+    )
+  else console.log(index.compact(hits, values.issues))
+  if (values.issues && index.incomplete(values.changed) && !hits.length) {
+    console.error('Incomplete scan. Review gaps in patchknot map --features.')
+    return 2
+  }
+  return values.issues && hits.length ? 1 : 0
+}
+
 const help = `PatchKnot ${pkg.version} · Visual Git scope review
 
-  patchknot demo [map | csv] [--no-open]  Try the offline walkthrough
+  patchknot demo [map | features | csv]    Try the offline walkthrough
   patchknot map [--json | --no-open]      Explore local JS/TS imports and Git changes
+  patchknot map --features                Explore action labels, functions and calls
+  patchknot find [query] [--json]         Search actions and functions locally
+  patchknot find --issues [--changed]     Spot unfinished names, stubs and duplicates
   patchknot init --from <scope.json>      Apply a map draft on a clean matching HEAD
   patchknot init [--replace] <files...>   Pin HEAD and exact allowed paths
   patchknot check [--brief | --json]      Check saved scope from the Git root
@@ -88,7 +141,8 @@ CSV lab
 Use forward slashes and repository-relative file paths. No glob expansion
 inside PatchKnot. For a leading dash, use init -- -file or check --allow=-file.
 With --allow the base defaults to HEAD. With --scope it comes from the file.
-Exit codes   0 passed or opened   1 blocked   2 usage or runtime error`
+Use find --issues to return 1 for review findings. Search alone does not gate Git.
+Exit codes   0 passed or opened   1 blocked or flagged   2 invalid or incomplete`
 
 export async function main(args) {
   const [cmd, ...rest] = args
@@ -105,23 +159,30 @@ export async function main(args) {
     console.log(pkg.version)
     return 0
   }
+  if (cmd === 'find') return find(rest)
   if (cmd === 'demo') {
     const { values, positionals } = parseArgs({
       args: rest,
       allowPositionals: true,
       options: { 'no-open': { type: 'boolean' } },
     })
-    if (positionals.length > 1 || (positionals.length && !['map', 'csv'].includes(positionals[0])))
-      throw Error('Use patchknot demo [map | csv] [--no-open].')
-    const page =
-      positionals[0] === 'map'
-        ? '../examples/Repository.html'
-        : positionals.length
-          ? '../examples/Export.html'
-          : '../PatchKnot.html'
+    if (
+      positionals.length > 1 ||
+      (positionals.length && !['map', 'features', 'csv'].includes(positionals[0]))
+    )
+      throw Error('Use patchknot demo [map | features | csv] [--no-open].')
+    const page = ['map', 'features'].includes(positionals[0])
+      ? '../examples/Repository.html'
+      : positionals.length
+        ? '../examples/Export.html'
+        : '../PatchKnot.html'
     if (!values['no-open'])
       console.error('Opening the offline demo. If needed, open the file URL in a browser.')
-    await showPage(fileURLToPath(new URL(page, import.meta.url)), values['no-open'])
+    await showPage(
+      fileURLToPath(new URL(page, import.meta.url)),
+      values['no-open'],
+      positionals[0] === 'features' ? 'features' : '',
+    )
     return 0
   }
   if (cmd === 'init') {
@@ -156,10 +217,14 @@ export async function main(args) {
         scope: { type: 'string' },
         ...(cmd !== 'review' && { json: { type: 'boolean' }, brief: { type: 'boolean' } }),
         ...(cmd === 'map' && { focus: { type: 'string' } }),
-        ...(cmd !== 'check' && { 'no-open': { type: 'boolean' } }),
+        ...(cmd !== 'check' && { 'no-open': { type: 'boolean' }, features: { type: 'boolean' } }),
         ...(cmd === 'review' && { map: { type: 'boolean' } }),
       },
     })
+    if (values.features && cmd === 'review' && !values.map)
+      throw Error('Use review --map --features.')
+    if (values.features && values.brief)
+      throw Error('Use patchknot find for a compact feature search.')
     if (values.focus !== undefined && !values.brief) throw Error('--focus requires map --brief.')
     if (values.brief && values.json) throw Error('Choose --brief or --json.')
     if (values.base !== undefined && (!values.allow || !values.base))
@@ -168,10 +233,7 @@ export async function main(args) {
     const report = values.allow
       ? reviewScope(values.allow, process.cwd(), values.base)
       : readScope(process.cwd(), { file: values.scope, allowMissing: cmd === 'map' })
-    if (cmd === 'map' || values.map) {
-      const { buildGraph } = await import('./graph.mjs')
-      report.graph = buildGraph(report)
-    }
+    if (cmd === 'map' || values.map) await scan(report, values.features)
     if (values.brief) console.log(brief(report, values.focus))
     else if (values.json) console.log(JSON.stringify(report, null, 2))
     else {
@@ -193,12 +255,22 @@ export async function main(args) {
               ? 'Blocked files detected. No scope set.'
               : 'No scope set. Changes have not been checked against an approved list.',
           )
+        if (report.graph.features)
+          console.log(
+            'Feature index · ' +
+              report.graph.features.items.length +
+              ' entries · Snapshot includes UI labels and function names.',
+          )
         const skipped = nodes.filter((n) => !['parsed', 'asset'].includes(n.status)).length
         if (skipped)
           console.log(skipped + ' paths could not be scanned. Open map details for coverage.')
       }
       if (cmd !== 'check')
-        await showPage(await createPage(await reportPage(report)), values['no-open'])
+        await showPage(
+          await createPage(await reportPage(report)),
+          values['no-open'],
+          values.features ? 'features' : '',
+        )
     }
     return report.pass === false ? 1 : 0
   }

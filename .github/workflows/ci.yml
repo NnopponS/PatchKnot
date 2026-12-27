@@ -33,6 +33,10 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/trial" --ignore-scripts --no-audit --no-fund "$RUNNER_TEMP"/patchknot-*.tgz
           "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" --version
           "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" demo --no-open
+          "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" demo features --no-open
+          "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" find featureSearch > "$RUNNER_TEMP/features.txt"
+          test "$(wc -c < "$RUNNER_TEMP/features.txt")" -le 768
+          grep -q 'fn "featureSearch" "src/find.mjs"' "$RUNNER_TEMP/features.txt"
           "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" check --allow README.md --json
           "$RUNNER_TEMP/trial/node_modules/.bin/patchknot" map --brief --focus src/cli.mjs > "$RUNNER_TEMP/brief.txt"
           test "$(wc -c < "$RUNNER_TEMP/brief.txt")" -le 768
